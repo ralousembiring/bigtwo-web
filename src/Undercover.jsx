@@ -195,6 +195,7 @@ export function UndercoverGame() {
   const [error, setError] = useState("");
 
   const botTimers = useRef([]);
+  const votingResolveLock = useRef("");
 
   const occupied = useMemo(
     () =>
@@ -718,6 +719,79 @@ export function UndercoverGame() {
     };
   }
 
+  // Host memantau perubahan votes dari semua pemain.
+  // Penyelesaian tidak bergantung pada siapa yang melakukan voting terakhir.
+  useEffect(() => {
+    if (!amHost || !roomId || game?.phase !== "voting") return;
+
+    const active = game.activePlayers || [];
+    const votes = game.votes || {};
+
+    if (
+      active.length === 0 ||
+      !active.every((seat) => votes[seat] !== undefined)
+    ) return;
+
+    const votesSnapshot = JSON.stringify(votes);
+    const lockKey = `${roomId}:${game.round}:${votesSnapshot}`;
+    if (votingResolveLock.current === lockKey) return;
+
+    votingResolveLock.current = lockKey;
+    let cancelled = false;
+
+    (async () => {
+      try {
+        const resolved = await resolveVoting(game, votes);
+        if (cancelled) return;
+
+        const commitResult = await runTransaction(
+          ref(db, `undercoverRooms/${roomId}/game`),
+          (current) => {
+            if (
+              !current ||
+              current.phase !== "voting" ||
+              (current.round || 1) !== (game.round || 1) ||
+              JSON.stringify(current.votes || {}) !== votesSnapshot
+            ) return;
+
+            const currentActive = current.activePlayers || [];
+            if (
+              currentActive.length === 0 ||
+              !currentActive.every(
+                (seat) => current.votes?.[seat] !== undefined
+              )
+            ) return;
+
+            return resolved;
+          }
+        );
+
+        if (
+          !commitResult.committed &&
+          votingResolveLock.current === lockKey
+        ) {
+          votingResolveLock.current = "";
+        }
+      } catch (err) {
+        console.error("Gagal menyelesaikan voting:", err);
+        if (votingResolveLock.current === lockKey) {
+          votingResolveLock.current = "";
+        }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    amHost,
+    roomId,
+    game?.phase,
+    game?.round,
+    JSON.stringify(game?.activePlayers || []),
+    JSON.stringify(game?.votes || {}),
+  ]);
+
   async function castBotVote(botSeat) {
     if (!amHost) return;
 
@@ -786,10 +860,11 @@ export function UndercoverGame() {
 
         votes[botSeat] = target;
 
-        if (
-          Object.keys(votes).length <
-          active.length
-        ) {
+        const allVoted = active.every(
+          (seat) => votes[seat] !== undefined
+        );
+
+        if (!allVoted) {
           return {
             ...latest,
             votes,
@@ -808,34 +883,6 @@ export function UndercoverGame() {
       }
     );
 
-    const after = await get(
-      ref(
-        db,
-        `undercoverRooms/${roomId}/game`
-      )
-    );
-
-    const latest = after.val();
-
-    if (
-      latest?.phase === "voting" &&
-      Object.keys(latest.votes || {})
-        .length >=
-        (latest.activePlayers || []).length
-    ) {
-      const resolved = await resolveVoting(
-        latest,
-        latest.votes || {}
-      );
-
-      await set(
-        ref(
-          db,
-          `undercoverRooms/${roomId}/game`
-        ),
-        resolved
-      );
-    }
   }
 
   async function applyEliminationOutcome(
@@ -1156,10 +1203,11 @@ export function UndercoverGame() {
           [mySeat]: target,
         };
 
-        if (
-          Object.keys(votes).length <
-          activePlayers.length
-        ) {
+        const allVoted = activePlayers.every(
+          (seat) => votes[seat] !== undefined
+        );
+
+        if (!allVoted) {
           return {
             ...current,
             votes,
@@ -1180,39 +1228,6 @@ export function UndercoverGame() {
 
     if (result.committed) {
       setVote(target);
-
-      const latest = (
-        await get(
-          ref(
-            db,
-            `undercoverRooms/${roomId}/game`
-          )
-        )
-      ).val();
-
-      if (
-        amHost &&
-        latest?.phase === "voting" &&
-        Object.keys(
-          latest.votes || {}
-        ).length >=
-          (latest.activePlayers || [])
-            .length
-      ) {
-        const resolved =
-          await resolveVoting(
-            latest,
-            latest.votes || {}
-          );
-
-        await set(
-          ref(
-            db,
-            `undercoverRooms/${roomId}/game`
-          ),
-          resolved
-        );
-      }
     }
   }
 

@@ -232,9 +232,27 @@ function BomBomGame() {
             return;
           }
 
-          setPlayers(
-            data.players || {}
-          );
+          setPlayers((currentPlayers) => {
+            const nextPlayers = {
+              ...(data.players || {}),
+            };
+
+            // Pertahankan posisi terbaru dari node terpisah ketika
+            // metadata room (mis. alive/game) berubah.
+            Object.keys(nextPlayers).forEach((id) => {
+              const latestPosition =
+                currentPlayers[id]?.position;
+
+              if (latestPosition) {
+                nextPlayers[id] = {
+                  ...nextPlayers[id],
+                  position: latestPosition,
+                };
+              }
+            });
+
+            return nextPlayers;
+          });
 
           setGame(
             data.game || {
@@ -543,6 +561,43 @@ function BomBomGame() {
     game.bombHolderId,
     isHost,
   ]);
+
+  // Posisi arena disimpan terpisah dari data room.
+  // Ini mencegah update posisi yang sangat sering memicu retry
+  // pada transaksi eliminasi/pergantian ronde.
+  useEffect(() => {
+    if (!roomCode) return;
+
+    const positionsRef = ref(
+      db,
+      `bomBomPositions/${roomCode}`
+    );
+
+    return onValue(
+      positionsRef,
+      (snapshot) => {
+        const positions = snapshot.val() || {};
+
+        setPlayers((currentPlayers) => {
+          const nextPlayers = { ...currentPlayers };
+
+          Object.entries(positions).forEach(([id, position]) => {
+            if (nextPlayers[id]) {
+              nextPlayers[id] = {
+                ...nextPlayers[id],
+                position,
+              };
+            }
+          });
+
+          return nextPlayers;
+        });
+      },
+      (err) => {
+        console.error("Firebase posisi arena error:", err);
+      }
+    );
+  }, [roomCode]);
 
   // ========================================
   // MASUK ROOM
@@ -1501,6 +1556,7 @@ function BomBomGame() {
 
                   const playerUpdates =
                     {};
+                  const initialPositions = {};
 
                   sortedPlayers.forEach(
                     (player) => {
@@ -1516,6 +1572,8 @@ function BomBomGame() {
                       playerUpdates[
                         `players/${player.id}/position`
                       ] = spawn;
+
+                      initialPositions[player.id] = spawn;
                     }
                   );
 
@@ -1556,6 +1614,14 @@ function BomBomGame() {
                       `bomBomRooms/${roomCode}`
                     ),
                     playerUpdates
+                  );
+
+                  await update(
+                    ref(
+                      db,
+                      `bomBomPositions/${roomCode}`
+                    ),
+                    initialPositions
                   );
                 } catch (err) {
                   console.error(
