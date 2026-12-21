@@ -1,6 +1,7 @@
 import { PLAYERS } from "./players";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { PlayerCard } from "./PlayerCard";
+import PlayerPhoto from "./PlayerPhoto";
 import { db } from "../firebase";
 import { onValue, ref, set } from "firebase/database";
 
@@ -36,9 +37,9 @@ const FORMATIONS = {
     { id: "CM1", label: "CM", x: 30, y: 52 },
     { id: "CM2", label: "CM", x: 70, y: 52 },
     { id: "CDM", label: "CDM", x: 50, y: 62 },
-    { id: "LW", label: "LWF", x: 20, y: 28 },
+    { id: "LW", label: "LW", x: 20, y: 28 },
     { id: "ST", label: "CF", x: 50, y: 20 },
-    { id: "RW", label: "RWF", x: 80, y: 28 },
+    { id: "RW", label: "RW", x: 80, y: 28 },
   ],
   "4-4-2": [
     { id: "GK", label: "GK", x: 50, y: 88 },
@@ -61,9 +62,9 @@ const FORMATIONS = {
     { id: "RB", label: "RB", x: 85, y: 70 },
     { id: "CDM1", label: "CDM", x: 38, y: 57 },
     { id: "CDM2", label: "CDM", x: 62, y: 57 },
-    { id: "LW", label: "LWF", x: 20, y: 37 },
+    { id: "LW", label: "LW", x: 20, y: 37 },
     { id: "CAM", label: "CAM", x: 50, y: 35 },
-    { id: "RW", label: "RWF", x: 80, y: 37 },
+    { id: "RW", label: "RW", x: 80, y: 37 },
     { id: "ST", label: "CF", x: 50, y: 19 },
   ],
   "4-3-1-2": [
@@ -114,9 +115,9 @@ const FORMATIONS = {
     { id: "CM1", label: "CM", x: 38, y: 53 },
     { id: "CM2", label: "CM", x: 62, y: 53 },
     { id: "RM", label: "RM", x: 85, y: 50 },
-    { id: "LW", label: "LWF", x: 20, y: 25 },
+    { id: "LW", label: "LW", x: 20, y: 25 },
     { id: "ST", label: "CF", x: 50, y: 19 },
-    { id: "RW", label: "RWF", x: 80, y: 25 },
+    { id: "RW", label: "RW", x: 80, y: 25 },
   ],
   "5-3-2": [
     { id: "GK", label: "GK", x: 50, y: 88 },
@@ -140,9 +141,9 @@ const FORMATIONS = {
     { id: "RWB", label: "RWB", x: 92, y: 65 },
     { id: "CM1", label: "CM", x: 38, y: 53 },
     { id: "CM2", label: "CM", x: 62, y: 53 },
-    { id: "LW", label: "LWF", x: 20, y: 25 },
+    { id: "LW", label: "LW", x: 20, y: 25 },
     { id: "ST", label: "CF", x: 50, y: 19 },
-    { id: "RW", label: "RWF", x: 80, y: 25 },
+    { id: "RW", label: "RW", x: 80, y: 25 },
   ],
   "4-2-2-2": [
     { id: "GK", label: "GK", x: 50, y: 88 },
@@ -450,16 +451,6 @@ export default function FootballGame({ backToGameHub }) {
       : "4-3-3"
   );
   const [selectedSlot, setSelectedSlot] = useState(null);
-  const [tacticalSetup, setTacticalSetup] = useState(() => ({
-    positions: localInitial?.tacticalSetup?.positions || {},
-    roles: localInitial?.tacticalSetup?.roles || {},
-    assignments: localInitial?.tacticalSetup?.assignments || {},
-  }));
-  const formationSlots = useMemo(() => (FORMATIONS[formation] || []).map((slot) => ({
-    ...slot,
-    ...(tacticalSetup.positions?.[slot.id] || {}),
-    label: tacticalSetup.roles?.[slot.id] || tacticalSetup.positions?.[slot.id]?.label || slot.label,
-  })), [formation, tacticalSetup]);
   const [dailyClaimDate, setDailyClaimDate] = useState(
     localInitial?.dailyClaimDate || null
   );
@@ -477,13 +468,13 @@ export default function FootballGame({ backToGameHub }) {
 
   const activeSquadCardIds = useMemo(() => {
     const activeSlotIds = new Set(
-      formationSlots.map((slot) => slot.id)
+      (FORMATIONS[formation] || []).map((slot) => slot.id)
     );
 
     return Object.entries(squad)
       .filter(([slotId]) => activeSlotIds.has(slotId))
       .map(([, cardId]) => cardId);
-  }, [squad, formationSlots]);
+  }, [squad, formation]);
 
   const collectionCounts = useMemo(() => {
     const counts = {};
@@ -499,30 +490,26 @@ export default function FootballGame({ backToGameHub }) {
 
   const activeSquad = useMemo(() => {
     const activeSlotIds = new Set(
-      formationSlots.map((slot) => slot.id)
+      (FORMATIONS[formation] || []).map((slot) => slot.id)
     );
 
     return Object.fromEntries(
       Object.entries(squad).filter(([slotId]) => activeSlotIds.has(slotId))
     );
-  }, [squad, formationSlots]);
+  }, [squad, formation]);
 
   const slotNumberMap = useMemo(
-    () => computeSlotNumbers(formationSlots, activeSquad, jerseyNumbers),
-    [formationSlots, activeSquad, jerseyNumbers]
+    () => computeSlotNumbers(FORMATIONS[formation], activeSquad, jerseyNumbers),
+    [formation, activeSquad, jerseyNumbers]
   );
 
-  const teamOverall = useMemo(() => {
-    const players = getSquadPlayers(activeSquad);
-    if (!players.length) return 0;
-    return Math.round(players.reduce((sum, item) => { const slot = formationSlots.find((x) => x.id === item.slotId); return sum + getPositionOverall(item.card, slot?.label || item.card.position); }, 0) / players.length);
-  }, [activeSquad, formationSlots]);
+  const teamOverall = useMemo(() => getTeamOverall(activeSquad, formation), [activeSquad, formation]);
   const teamStrength = useMemo(() => getSquadStrength(activeSquad), [activeSquad]);
 
   const selectedSlotData = useMemo(() => {
     if (!selectedSlot) return null;
-    return formationSlots.find((slot) => slot.id === selectedSlot) || null;
-  }, [selectedSlot, formationSlots]);
+    return FORMATIONS[formation]?.find((slot) => slot.id === selectedSlot) || null;
+  }, [selectedSlot, formation]);
 
   const selectableCards = useMemo(() => {
     if (!selectedSlotData) return [];
@@ -566,7 +553,6 @@ export default function FootballGame({ backToGameHub }) {
       setDailyClaimDate(local.dailyClaimDate || null);
       setHistory(normalizeHistory(local.history));
       setJerseyNumbers(normalizeJersey(local.jerseyNumbers));
-      setTacticalSetup({ positions: local.tacticalSetup?.positions || {}, roles: local.tacticalSetup?.roles || {}, assignments: local.tacticalSetup?.assignments || {} });
       setTeamName(local.teamName || "RGame FC");
     }
 
@@ -589,7 +575,6 @@ export default function FootballGame({ backToGameHub }) {
           setDailyClaimDate(data.dailyClaimDate || null);
           setHistory(normalizeHistory(data.history));
           setJerseyNumbers(normalizeJersey(data.jerseyNumbers));
-          setTacticalSetup({ positions: data.tacticalSetup?.positions || {}, roles: data.tacticalSetup?.roles || {}, assignments: data.tacticalSetup?.assignments || {} });
           setTeamName(data.teamName || "RGame FC");
         }
 
@@ -638,8 +623,7 @@ export default function FootballGame({ backToGameHub }) {
     nextDailyClaimDate = dailyClaimDate,
     nextHistory = history,
     nextTeamName = teamName,
-    nextJersey = jerseyNumbers,
-    nextTacticalSetup = tacticalSetup
+    nextJersey = jerseyNumbers
   ) {
     const payload = {
       coins: nextCoins,
@@ -649,7 +633,6 @@ export default function FootballGame({ backToGameHub }) {
       dailyClaimDate: nextDailyClaimDate,
       history: nextHistory.slice(0, 20),
       jerseyNumbers: nextJersey,
-      tacticalSetup: nextTacticalSetup,
       teamName: String(nextTeamName || "RGame FC").trim().slice(0, 24) || "RGame FC",
       updatedAt: Date.now(),
     };
@@ -753,7 +736,7 @@ export default function FootballGame({ backToGameHub }) {
     const card = getFootballCardById(cardId);
     if (!card) return;
 
-    const slot = formationSlots.find((item) => item.id === selectedSlot);
+    const slot = FORMATIONS[formation]?.find((item) => item.id === selectedSlot);
     if (!slot) return;
 
     if (!isCompatiblePosition(card, slot.label)) {
@@ -810,7 +793,7 @@ export default function FootballGame({ backToGameHub }) {
 
   function movePlayerBetweenSlots(fromSlotId, toSlotId) {
     if (!fromSlotId || !toSlotId || fromSlotId === toSlotId) return;
-    const slots = formationSlots;
+    const slots = FORMATIONS[formation] || [];
     const fromSlot = slots.find((slot) => slot.id === fromSlotId);
     const toSlot = slots.find((slot) => slot.id === toSlotId);
     const fromId = squad[fromSlotId];
@@ -1037,7 +1020,7 @@ export default function FootballGame({ backToGameHub }) {
   }
 
   function substituteSlot(slotId, cardId) {
-    const slot = formationSlots.find((i) => i.id === slotId);
+    const slot = FORMATIONS[formation]?.find((i) => i.id === slotId);
     const card = getFootballCardById(cardId);
     if (!slot || !card) return false;
     if (!isCompatiblePosition(card, slot.label)) {
@@ -1060,39 +1043,6 @@ export default function FootballGame({ backToGameHub }) {
     return true;
   }
 
-  function updateTacticalSetup(next) {
-    if (next?.__place) {
-      const { slotId, x, y } = next.__place;
-      placePlayerOnPitch(slotId, x, y);
-      return;
-    }
-    const merged = { ...tacticalSetup, ...next };
-    setTacticalSetup(merged);
-    saveData(coins, collection, squad, formation, dailyClaimDate, history, teamName, jerseyNumbers, merged);
-  }
-
-  function placePlayerOnPitch(slotId, x, y) {
-    const cardId = squad[slotId];
-    const card = cardId ? getFootballCardById(cardId) : null;
-    if (!card) return;
-    const px = Math.max(5, Math.min(95, x));
-    const py = Math.max(5, Math.min(95, y));
-    const preferred = py < 38
-      ? (px < 36 ? ["LWF", "SS", "LW"] : px > 64 ? ["RWF", "SS", "RW"] : ["CF", "SS"])
-      : py < 61
-        ? (px < 35 ? ["LM", "CM", "CAM"] : px > 65 ? ["RM", "CM", "CAM"] : ["CAM", "CM", "CDM"])
-        : (px < 28 ? ["LB", "LWB", "CB"] : px > 72 ? ["RB", "RWB", "CB"] : ["CB", "CDM"]);
-    const possible = preferred.find((role) => isCompatiblePosition(card, role));
-    if (!possible) { setMessage(`${card.name} tidak punya posisi alternatif yang cocok di area itu.`); return; }
-    const next = {
-      ...tacticalSetup,
-      positions: { ...(tacticalSetup.positions || {}), [slotId]: { x: px, y: py } },
-      roles: { ...(tacticalSetup.roles || {}), [slotId]: possible },
-    };
-    updateTacticalSetup(next);
-    setMessage(`${card.name} dipindahkan ke area ${possible}. Posisi asli kartu tetap ${card.position}.`);
-  }
-
   function playMatch() {
     if (activeSquadCardIds.length !== MAX_SQUAD) {
       setSelectedTab("squad");
@@ -1108,7 +1058,7 @@ export default function FootballGame({ backToGameHub }) {
   }
 
     const matchPlayerNames = useMemo(() => {
-    return formationSlots.map((slot) => {
+    return (FORMATIONS[formation] || []).map((slot) => {
       const cardId = activeSquad[slot.id];
       const card = cardId ? getFootballCardById(cardId) : null;
 
@@ -1327,9 +1277,6 @@ export default function FootballGame({ backToGameHub }) {
             teamOverall={teamOverall}
             teamStrength={teamStrength}
             playMatch={playMatch}
-            tacticalSetup={tacticalSetup}
-            onTacticalSetup={updateTacticalSetup}
-            formationSlots={formationSlots}
           />
           </>
         )}
@@ -1337,7 +1284,7 @@ export default function FootballGame({ backToGameHub }) {
         {selectedTab === "match" && (
           <QuickMatchPanel
             teamOverall={teamOverall}
-            slots={formationSlots}
+            slots={FORMATIONS[formation]}
             ready={activeSquadCardIds.length === 11 && !!activeSquad.GK}
             onRecord={recordMatch}
             formations={Object.keys(FORMATIONS)}
@@ -1352,15 +1299,13 @@ export default function FootballGame({ backToGameHub }) {
             teamName={teamName}
             suspended={suspended}
             slotNumbers={slotNumberMap}
-            setPieceAssignments={tacticalSetup.assignments || {}}
-            onSetPieceAssignments={(assignments) => updateTacticalSetup({ assignments })}
           />
         )}
 
         {selectedTab === "league" && (
           <LeaguePanel
             teamOverall={teamOverall}
-            slots={formationSlots}
+            slots={FORMATIONS[formation]}
             ready={activeSquadCardIds.length === 11 && !!activeSquad.GK}
             onReward={addCoins}
             teamName={teamName}
@@ -1379,7 +1324,7 @@ export default function FootballGame({ backToGameHub }) {
         )}
 
         {selectedTab === "pvp" && (
-          <PvPPanel myOvr={teamOverall} slots={formationSlots} teamName={teamName} />
+          <PvPPanel myOvr={teamOverall} slots={FORMATIONS[formation]} teamName={teamName} />
         )}
 
         {selectedTab === "history" && (
@@ -1693,11 +1638,8 @@ function SquadBuilder({
   teamOverall,
   teamStrength,
   playMatch,
-  tacticalSetup = {},
-  onTacticalSetup,
-  formationSlots,
 }) {
-  const slots = formationSlots || FORMATIONS[formation] || FORMATIONS["4-3-3"];
+  const slots = FORMATIONS[formation] || FORMATIONS["4-3-3"];
 
   return (
     <div>
@@ -1800,16 +1742,6 @@ function SquadBuilder({
             background:
               "linear-gradient(90deg, #17351f, #20552e, #17351f)",
             boxShadow: "0 25px 60px rgba(0,0,0,0.45)",
-          }}
-          onDragOver={(event) => event.preventDefault()}
-          onDrop={(event) => {
-            event.preventDefault();
-            const fromSlotId = event.dataTransfer.getData("text/plain");
-            if (!fromSlotId) return;
-            const rect = event.currentTarget.getBoundingClientRect();
-            const x = ((event.clientX - rect.left) / rect.width) * 100;
-            const y = ((event.clientY - rect.top) / rect.height) * 100;
-            onTacticalSetup?.({ __place: { slotId: fromSlotId, x, y } });
           }}
         >
           <div
@@ -1917,6 +1849,12 @@ function SquadBuilder({
                   event.dataTransfer.effectAllowed = "move";
                   event.dataTransfer.setData("text/plain", slot.id);
                 }}
+                onDragOver={(event) => event.preventDefault()}
+                onDrop={(event) => {
+                  event.preventDefault();
+                  const fromSlotId = event.dataTransfer.getData("text/plain");
+                  if (fromSlotId) movePlayerBetweenSlots?.(fromSlotId, slot.id);
+                }}
                 style={{
                   position: "absolute",
                   left: `${slot.x}%`,
@@ -1932,7 +1870,6 @@ function SquadBuilder({
                   label={slot.label}
                   number={slotNumbers[slot.id]}
                   overall={getPositionOverall(card, slot.label)}
-                  captain={tacticalSetup.assignments?.captain === cardId}
                   active={active}
                   onClick={() => setSelectedSlot(slot.id)}
                 />
@@ -1941,8 +1878,6 @@ function SquadBuilder({
           })}
         </div>
       </div>
-
-      <SetPieceEditor squad={squad} getCard={getFootballCardById} assignments={tacticalSetup.assignments || {}} onChange={(assignments) => onTacticalSetup?.({ assignments })} />
 
       {selectedSlot && (
         <div
@@ -1984,7 +1919,9 @@ function SquadBuilder({
                 }}
               >
                 Posisi:{" "}
-                {slots.find((slot) => slot.id === selectedSlot)?.label || selectedSlot}
+                {FORMATIONS[formation]?.find(
+                  (slot) => slot.id === selectedSlot
+                )?.label || selectedSlot}
               </div>
             </div>
 
@@ -2004,24 +1941,6 @@ function SquadBuilder({
               onSave={onChangeNumber}
             />
           )}
-          {squad[selectedSlot] && (() => {
-            const card = getFootballCardById(squad[selectedSlot]);
-            const options = card?.position === "CF" ? ["CF", "SS"]
-              : ["LW", "LWF"].includes(card?.position) ? [card.position, "LWF", "SS"]
-              : ["RW", "RWF"].includes(card?.position) ? [card.position, "RWF", "SS"]
-              : card?.position === "CAM" ? ["CAM", "CM", "SS"]
-              : card?.position === "CM" ? ["CM", "CDM", "CAM"]
-              : card?.position === "CDM" ? ["CDM", "CM"]
-              : [card?.position].filter(Boolean);
-            const current = slots.find((slot) => slot.id === selectedSlot)?.label || card?.position;
-            return <div style={{ margin: "0 0 14px", padding: 12, borderRadius: 12, background: PANEL_SOFT }}>
-              <div style={{ fontWeight: 900, marginBottom: 7 }}>Posisi taktis (posisi asli: {card?.position})</div>
-              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                {Array.from(new Set(options)).filter((role) => isCompatiblePosition(card, role)).map((role) => <button key={role} onClick={() => onTacticalSetup?.({ roles: { ...(tacticalSetup.roles || {}), [selectedSlot]: role } })} style={{ ...buttonStyle(), background: current === role ? "rgba(201,162,39,.28)" : PANEL, borderColor: current === role ? GOLD : "rgba(245,239,224,.2)" }}>Jadikan {role}</button>)}
-              </div>
-            </div>;
-          })()}
-
 
           {squad[selectedSlot] && (
             <button
@@ -2088,7 +2007,9 @@ function SquadBuilder({
                     }}
                   >
                     Pasang di{" "}
-                    {slots.find((slot) => slot.id === selectedSlot)?.label || selectedSlot}
+                    {FORMATIONS[formation]?.find(
+                      (slot) => slot.id === selectedSlot
+                    )?.label || selectedSlot}
                   </button>
                 </div>
               ))}
@@ -2098,27 +2019,6 @@ function SquadBuilder({
       )}
     </div>
   );
-}
-
-function SetPieceEditor({ squad, getCard, assignments = {}, onChange }) {
-  const roles = [
-    ["captain", "Captain"], ["freekick", "Free-kick taker"], ["penalty", "Penalty taker"],
-    ["cornerLeft", "Left corner taker"], ["cornerRight", "Right corner taker"],
-  ];
-  const players = Object.entries(squad || {}).map(([slotId, id]) => ({ id, slotId, card: getCard(id) })).filter((x) => x.card);
-  return <div style={{ margin: "14px 0", padding: 14, borderRadius: 12, background: PANEL_SOFT }}>
-    <div style={{ fontWeight: 900, marginBottom: 10 }}>⚽ Penunjukan pemain</div>
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(190px,1fr))", gap: 9 }}>
-      {roles.map(([key, label]) => <label key={key} style={{ display: "grid", gap: 5, fontSize: 12, fontWeight: 800 }}>
-        {label}
-        <select value={assignments[key] || ""} onChange={(e) => onChange({ ...assignments, [key]: e.target.value })} style={{ background: PANEL, color: CREAM, border: `1px solid rgba(201,162,39,.45)`, borderRadius: 8, padding: 9 }}>
-          <option value="">Otomatis</option>
-          {players.map(({ id, card }) => <option key={id} value={id}>{card.name} ({card.position})</option>)}
-        </select>
-      </label>)}
-    </div>
-    <div style={{ opacity: .6, fontSize: 11, marginTop: 8 }}>Pilihan disimpan dan digunakan saat pertandingan berlangsung.</div>
-  </div>;
 }
 
 function HistoryPanel({ history, teamName }) {
@@ -2217,7 +2117,7 @@ function StatBox({ label, value }) {
   );
 }
 
-function PitchPlayer({ card, label, number, active, onClick, overall, captain = false }) {
+function PitchPlayer({ card, label, number, active, onClick, overall }) {
   if (!card) {
     return (
       <button
@@ -2276,7 +2176,7 @@ function PitchPlayer({ card, label, number, active, onClick, overall, captain = 
           color: GOLD,
         }}
       >
-        <span>{label}{captain ? " · C" : ""}</span>
+        <span>{label}</span>
         <span>{overall ?? card.overall}</span>
       </div>
 
@@ -2293,15 +2193,7 @@ function PitchPlayer({ card, label, number, active, onClick, overall, captain = 
           overflow: "hidden",
         }}
       >
-        {card.photo ? (
-          <img
-            src={card.photo}
-            alt={card.name}
-            style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "center top" }}
-          />
-        ) : (
-          "⚽"
-        )}
+        <PlayerPhoto card={card} />
       </div>
 
       <div
@@ -2504,18 +2396,10 @@ function cardStats(card, role) {
   return { overall: 70, pace: 70, shooting: 70, passing: 70, dribbling: 70, defending: 70, physical: 70 };
 }
 
-function simRoleForPosition(position) {
-  const p = String(position || "").toUpperCase();
-  if (p === "GK") return "gk";
-  if (["CB", "LB", "RB", "LWB", "RWB", "SW", "DF"].includes(p)) return "def";
-  if (["CDM", "CM", "CAM", "LM", "RM", "DM", "MF"].includes(p)) return "mid";
-  return "fwd";
-}
-
 function mkPlayers(team, base, names = [], nums = [], cards = []) {
   return base.map(([fx, fy], i) => {
     const x = (team ? 1 - fx : fx) * W, y = (team ? 1 - fy : fy) * H;
-    const role = i === 0 ? "gk" : "mid";
+    const role = i === 0 ? "gk" : fx < .3 ? "def" : fx < .55 ? "mid" : "fwd";
     const card = cards[i] || findPlayerCardByName(names[i]);
     return {
       team, i: i + team * 11, x, y, hx: x, hy: y, vx: 0, vy: 0,
@@ -2529,20 +2413,15 @@ function mkPlayers(team, base, names = [], nums = [], cards = []) {
 
 const fromSlots = (slots) => slots ? slots.map((s) => [clamp((100 - s.y) / 100, .06, .85), clamp(s.x / 100, .1, .9)]) : DEF;
 
-function initSim(slotsH, slotsA, T, gg, namesH = [], namesA = [], numsH = [], numsA = [], setPieceAssignments = {}) {
-  const homePlayers = mkPlayers(0, fromSlots(slotsH), namesH, numsH);
-  const awayPlayers = mkPlayers(1, fromSlots(slotsA), namesA, numsA);
-  homePlayers.forEach((player, i) => { player.role = simRoleForPosition(slotsH?.[i]?.label || (i === 0 ? "GK" : "CM")); player.stats = cardStats(getFootballCardById(player.cardId), player.role); });
-  awayPlayers.forEach((player, i) => { player.role = simRoleForPosition(slotsA?.[i]?.label || (i === 0 ? "GK" : "CM")); player.stats = cardStats(getFootballCardById(player.cardId), player.role); });
+function initSim(slotsH, slotsA, T, gg, namesH = [], namesA = [], numsH = [], numsA = []) {
   const s = {
-    ps: [...homePlayers, ...awayPlayers],
+    ps: [...mkPlayers(0, fromSlots(slotsH), namesH, numsH), ...mkPlayers(1, fromSlots(slotsA), namesA, numsA)],
     ball: { x: W / 2, y: H / 2, vx: 0, vy: 0, z: 0 }, owner: null, mode: "sp", poss: 0, last: 0, score: [0, 0],
     min: 0, t: 0, pause: .6, decide: 1, flight: 0, ft0: 1, zpk: 0, trail: [], flash: null, ht: false, done: false, T, gg,
     // holdReason: null = main game, "stoppage" = substitution window, "halftime" = half time
     holdReason: null, deadReason: null,
     log: [], sp: null, subAvailable: false, subReason: null, pendingSubs: [], subbedOutNames: [], rc: [0, 0], reds: [], cardShow: null, net: null, idle: 0, tn: null,
     stats: { shots: [0, 0], fouls: [0, 0], corners: [0, 0], yc: [0, 0], rc: [0, 0] },
-    setPieceAssignments,
     ref: { x: W / 2 - 30, y: H / 2 + 30 }
   };
   kickoff(s, 0, true);
@@ -2593,11 +2472,7 @@ function startSP(s, kind, team, x, y, o = {}) {
   if (o.victim !== undefined && mates.length > 1) mates = mates.filter((p) => p.i !== o.victim);
   const sp = { kind, team, x, y, t: 0, wait: 1.8, label: LBL[kind] || "", ...o };
   if (sp.taker === undefined) {
-    const assignmentKey = kind === "freekick" ? "freekick" : kind === "penalty" ? "penalty" : kind === "corner" ? (y < H / 2 ? "cornerLeft" : "cornerRight") : null;
-    const preferredId = assignmentKey ? s.setPieceAssignments?.[team]?.[assignmentKey] : null;
-    const preferredPlayer = preferredId ? mates.find((player) => player.cardId === preferredId) : null;
-    if (preferredPlayer) sp.taker = preferredPlayer.i;
-    else if (kind === "goalkick" || kind === "gkhold") sp.taker = (gkOf(s, team) || mates[0]).i;
+    if (kind === "goalkick" || kind === "gkhold") sp.taker = (gkOf(s, team) || mates[0]).i;
     else if (kind === "penalty") {
       sp.taker = mates.slice().sort((a, c) => ((c.role === "fwd") - (a.role === "fwd")) || (Math.abs(a.x - gx) - Math.abs(c.x - gx)))[0].i;
     } else sp.taker = mates.slice().sort(byDist({ x, y }))[0].i;
@@ -3204,7 +3079,6 @@ function draw(c, s, cols) {
       c.lineWidth = own ? 3 : 1.5; c.strokeStyle = own ? GOLD : "#fff"; c.stroke();
       c.fillStyle = "#fff"; c.font = "bold 10px Arial"; c.fillText(String(p.num || ((p.i % 11) + 1)), p.x, p.y + .5);
     }
-    if (p.captain && !p.off) { c.fillStyle = GOLD; c.font = "bold 10px Arial"; c.fillText("C", p.x + 16, p.y - 13); }
     if (p.yc && !p.off) { c.fillStyle = "#f4d21f"; c.fillRect(p.x + 8, p.y - 17, 6, 9); }
     if (p.name) {
       c.font = "bold 9px Arial";
@@ -3246,7 +3120,7 @@ function draw(c, s, cols) {
 
 const tac = (t, o) => ({ atk: o + (t === "attack" ? 4 : t === "defense" ? -3 : 0), def: o + (t === "defense" ? 4 : t === "attack" ? -3 : 0) });
 
-function MatchCanvas({ home, away, slotsHome, slotsAway, playerNamesHome = [], playerNamesAway = [], playerNumbersHome = [], playerNumbersAway = [], setPieceAssignments = {}, goldenGoal, onFinish, publish, halftimeBreak, mySide = 0, renderHalftime, onRed }) {
+function MatchCanvas({ home, away, slotsHome, slotsAway, playerNamesHome = [], playerNamesAway = [], playerNumbersHome = [], playerNumbersAway = [], goldenGoal, onFinish, publish, halftimeBreak, mySide = 0, renderHalftime, onRed }) {
   const cv = useRef(null), sim = useRef(null), spd = useRef(1), fin = useRef(onFinish), redCb = useRef(onRed);
   const [speed, setSpeed] = useState(1);
   const [ui, setUi] = useState({ a: 0, b: 0, m: 0, done: false, h: false, subAvailable: false, subReason: null, blockedSubNames: [], log: [], st: null });
@@ -3262,13 +3136,10 @@ function MatchCanvas({ home, away, slotsHome, slotsAway, playerNamesHome = [], p
       playerNamesHome,
       playerNamesAway,
       playerNumbersHome,
-      playerNumbersAway,
-      setPieceAssignments
+      playerNumbersAway
     ));
     s.hb = !!halftimeBreak;
     s.tn = [home.name, away.name];
-    const captainId = setPieceAssignments?.[0]?.captain;
-    if (captainId) { const captain = s.ps.find((player) => player.team === 0 && player.cardId === captainId); if (captain) captain.captain = true; }
     const ctx = cv.current.getContext("2d"), cols = [home.color, away.color];
     let last = performance.now(), raf, key = "", lastPub = 0, redSeen = 0;
     const loop = (now) => {
@@ -3959,7 +3830,7 @@ function PvPPanel(props) {
 
 /* ================= TAB MATCH BARU ================= */
 
-function QuickMatchPanel({ teamOverall, slots, ready, onRecord, formations = [], formation, onFormation, squad = {}, collection = [], counts = {}, getCard, canPlay, onSub, teamName = "RGame FC", suspended = {}, slotNumbers = {}, setPieceAssignments = {}, onSetPieceAssignments }) {
+function QuickMatchPanel({ teamOverall, slots, ready, onRecord, formations = [], formation, onFormation, squad = {}, collection = [], counts = {}, getCard, canPlay, onSub, teamName = "RGame FC", suspended = {}, slotNumbers = {} }) {
   const [opp, setOpp] = useState(null), [n, setN] = useState(0), [tacV, setTacV] = useState("balanced"), [res, setRes] = useState(null);
   const [redIdx, setRedIdx] = useState([]), [redIds, setRedIds] = useState([]);
   const sqRef = useRef(squad), redsRef = useRef([]);
@@ -4023,7 +3894,6 @@ function QuickMatchPanel({ teamOverall, slots, ready, onRecord, formations = [],
             <HalftimeTools {...{ slots, formations, formation, onFormation, squad, collection, counts, getCard, canPlay, onSub, suspended }} />
           </div>
         )}
-        <SetPieceEditor squad={squad} getCard={getCard} assignments={setPieceAssignments} onChange={onSetPieceAssignments || (() => {})} />
         <div style={{ display: "flex", justifyContent: "center", marginBottom: 14 }}><Tac v={tacV} on={setTacV} /></div>
         <button disabled={!canStart} style={{ ...btn(true), opacity: canStart ? 1 : .45 }} onClick={start}>🏟️ Mulai Match</button>
       </div>
@@ -4032,9 +3902,6 @@ function QuickMatchPanel({ teamOverall, slots, ready, onRecord, formations = [],
 
   return (
     <div style={box}>
-      <div style={{ marginBottom: 12, padding: 10, borderRadius: 10, background: SOFT, fontSize: 12 }}>
-        <b>Penunjukan aktif:</b> {[["Captain", "captain"], ["Free-kick", "freekick"], ["Penalty", "penalty"], ["Corner kiri", "cornerLeft"], ["Corner kanan", "cornerRight"]].map(([label, key]) => `${label}: ${getCard?.(setPieceAssignments[key])?.name || "Otomatis"}`).join(" · ")}
-      </div>
       <MatchCanvas
         key={n}
         home={{ name: teamName || "RGame FC", ovr: teamOverall, tactic: tacV, color: "#1e5bc6" }}
@@ -4042,7 +3909,6 @@ function QuickMatchPanel({ teamOverall, slots, ready, onRecord, formations = [],
         slotsHome={slots}
         playerNamesHome={playerNames}
         playerNumbersHome={playerNumbers}
-        setPieceAssignments={[setPieceAssignments, {}]}
         halftimeBreak
         onRed={handleRed}
         onFinish={finish}
