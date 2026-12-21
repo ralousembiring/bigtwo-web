@@ -2182,7 +2182,7 @@ function PitchPlayer({ card, label, number, active, onClick, overall }) {
 
       <div
         style={{
-          height: 66,
+          height: 54,
           marginTop: 4,
           borderRadius: 8,
           background: "linear-gradient(180deg, #403823, #211d16)",
@@ -2193,7 +2193,12 @@ function PitchPlayer({ card, label, number, active, onClick, overall }) {
           overflow: "hidden",
         }}
       >
-        <PlayerPhoto card={card} />
+        <PlayerPhoto
+          card={card}
+          objectFit="cover"
+          objectPosition="center top"
+          background="transparent"
+        />
       </div>
 
       <div

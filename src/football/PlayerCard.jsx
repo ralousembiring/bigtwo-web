@@ -1,5 +1,4 @@
 import React from "react";
-import PlayerPhoto from "./PlayerPhoto";
 
 const RARITY_STYLE = {
   Standard: {
@@ -145,7 +144,20 @@ export function PlayerCard({ card, revealed = true }) {
               overflow: "hidden",
             }}
           >
-            <PlayerPhoto card={card} />
+            {card.photo ? (
+              <img
+                src={card.photo}
+                alt={card.name}
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "cover",
+                  objectPosition: "center top",
+                }}
+              />
+            ) : (
+              "⚽"
+            )}
           </div>
 
           {/* NAME */}
