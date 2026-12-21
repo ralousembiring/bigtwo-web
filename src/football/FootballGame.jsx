@@ -2182,7 +2182,7 @@ function PitchPlayer({ card, label, number, active, onClick, overall }) {
 
       <div
         style={{
-          height: 54,
+          height: 66,
           marginTop: 4,
           borderRadius: 8,
           background: "linear-gradient(180deg, #403823, #211d16)",

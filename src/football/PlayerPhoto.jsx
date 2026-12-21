@@ -73,7 +73,7 @@ async function getWikipediaPhoto(playerName) {
 }
 
 export default function PlayerPhoto({ card, style = {}, fallback = "⚽" }) {
-  const eligible = Boolean(card && card.rarity !== "Standard");
+  const eligible = Boolean(card && ["Rare", "Epic", "Legendary"].includes(card.rarity));
   const containerRef = useRef(null);
   const [visible, setVisible] = useState(false);
   const [localFailed, setLocalFailed] = useState(false);
@@ -131,6 +131,7 @@ export default function PlayerPhoto({ card, style = {}, fallback = "⚽" }) {
         alignItems: "center",
         justifyContent: "center",
         overflow: "hidden",
+        background: "linear-gradient(180deg, #403823, #211d16)",
         ...style,
       }}
     >
@@ -146,8 +147,10 @@ export default function PlayerPhoto({ card, style = {}, fallback = "⚽" }) {
           style={{
             width: "100%",
             height: "100%",
-            objectFit: "cover",
-            objectPosition: "center top",
+            // Keep the complete portrait visible instead of enlarging/cropping
+            // it to the short pitch-card photo window.
+            objectFit: "contain",
+            objectPosition: "center bottom",
           }}
         />
       ) : (
