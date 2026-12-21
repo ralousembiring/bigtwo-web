@@ -1,6 +1,6 @@
 // RGameHub Football Player Database — 1,201 players
-// 50 Legendary + 1,151 real players
-// Lamine Yamal added as real_1201. Existing photo paths preserved.
+// 50 Legendary cards, 192 Epic cards, plus Rare and Standard players.
+// Existing player data, IDs, attributes, and photo paths are preserved.
 
 export const PLAYERS = [
   {
@@ -51,7 +51,7 @@ export const PLAYERS = [
     "passing": 88,
     "dribbling": 78,
     "defending": 74,
-    "rarity": "Rare",
+    "rarity": "Epic",
     "stats": {
       "pace": 69,
       "shooting": 18,
@@ -2899,7 +2899,7 @@ export const PLAYERS = [
     "reflexes": 20,
     "diving": 20,
     "jumping": 86,
-    "rarity": "Rare",
+    "rarity": "Epic",
     "stats": {
       "pace": 77,
       "shooting": 56,
@@ -3027,7 +3027,7 @@ export const PLAYERS = [
     "reflexes": 20,
     "diving": 20,
     "jumping": 85,
-    "rarity": "Rare",
+    "rarity": "Epic",
     "stats": {
       "pace": 76,
       "shooting": 62,
@@ -3059,7 +3059,7 @@ export const PLAYERS = [
     "reflexes": 20,
     "diving": 20,
     "jumping": 83,
-    "rarity": "Standard",
+    "rarity": "Epic",
     "stats": {
       "pace": 70,
       "shooting": 60,
@@ -3603,7 +3603,7 @@ export const PLAYERS = [
     "reflexes": 20,
     "diving": 20,
     "jumping": 86,
-    "rarity": "Rare",
+    "rarity": "Epic",
     "stats": {
       "pace": 73,
       "shooting": 63,
@@ -3635,7 +3635,7 @@ export const PLAYERS = [
     "reflexes": 20,
     "diving": 20,
     "jumping": 79,
-    "rarity": "Standard",
+    "rarity": "Epic",
     "stats": {
       "pace": 73,
       "shooting": 63,
@@ -3859,7 +3859,7 @@ export const PLAYERS = [
     "reflexes": 20,
     "diving": 20,
     "jumping": 89,
-    "rarity": "Rare",
+    "rarity": "Epic",
     "stats": {
       "pace": 86,
       "shooting": 67,
@@ -4851,7 +4851,7 @@ export const PLAYERS = [
     "reflexes": 20,
     "diving": 20,
     "jumping": 83,
-    "rarity": "Standard",
+    "rarity": "Epic",
     "stats": {
       "pace": 73,
       "shooting": 67,
@@ -5107,7 +5107,7 @@ export const PLAYERS = [
     "reflexes": 20,
     "diving": 20,
     "jumping": 87,
-    "rarity": "Rare",
+    "rarity": "Epic",
     "stats": {
       "pace": 76,
       "shooting": 63,
@@ -5683,7 +5683,7 @@ export const PLAYERS = [
     "reflexes": 20,
     "diving": 20,
     "jumping": 78,
-    "rarity": "Rare",
+    "rarity": "Epic",
     "stats": {
       "pace": 76,
       "shooting": 68,
@@ -6419,7 +6419,7 @@ export const PLAYERS = [
     "reflexes": 20,
     "diving": 20,
     "jumping": 78,
-    "rarity": "Legendary",
+    "rarity": "Rare",
     "stats": {
       "pace": 73,
       "shooting": 64,
@@ -6515,7 +6515,7 @@ export const PLAYERS = [
     "reflexes": 20,
     "diving": 20,
     "jumping": 84,
-    "rarity": "Rare",
+    "rarity": "Epic",
     "stats": {
       "pace": 75,
       "shooting": 84,
@@ -6579,7 +6579,7 @@ export const PLAYERS = [
     "reflexes": 20,
     "diving": 20,
     "jumping": 80,
-    "rarity": "Standard",
+    "rarity": "Epic",
     "stats": {
       "pace": 75,
       "shooting": 76,
@@ -6739,7 +6739,7 @@ export const PLAYERS = [
     "reflexes": 20,
     "diving": 20,
     "jumping": 72,
-    "rarity": "Standard",
+    "rarity": "Epic",
     "stats": {
       "pace": 74,
       "shooting": 76,
@@ -6803,7 +6803,7 @@ export const PLAYERS = [
     "reflexes": 20,
     "diving": 20,
     "jumping": 79,
-    "rarity": "Rare",
+    "rarity": "Epic",
     "stats": {
       "pace": 82,
       "shooting": 84,
@@ -6835,7 +6835,7 @@ export const PLAYERS = [
     "reflexes": 20,
     "diving": 20,
     "jumping": 84,
-    "rarity": "Rare",
+    "rarity": "Epic",
     "stats": {
       "pace": 77,
       "shooting": 76,
@@ -6867,7 +6867,7 @@ export const PLAYERS = [
     "reflexes": 20,
     "diving": 20,
     "jumping": 75,
-    "rarity": "Standard",
+    "rarity": "Epic",
     "stats": {
       "pace": 73,
       "shooting": 75,
@@ -7123,7 +7123,7 @@ export const PLAYERS = [
     "reflexes": 20,
     "diving": 20,
     "jumping": 77,
-    "rarity": "Rare",
+    "rarity": "Epic",
     "stats": {
       "pace": 79,
       "shooting": 82,
@@ -7155,7 +7155,7 @@ export const PLAYERS = [
     "reflexes": 20,
     "diving": 20,
     "jumping": 77,
-    "rarity": "Standard",
+    "rarity": "Epic",
     "stats": {
       "pace": 71,
       "shooting": 70,
@@ -7379,7 +7379,7 @@ export const PLAYERS = [
     "reflexes": 20,
     "diving": 20,
     "jumping": 85,
-    "rarity": "Rare",
+    "rarity": "Epic",
     "stats": {
       "pace": 85,
       "shooting": 84,
@@ -7411,7 +7411,7 @@ export const PLAYERS = [
     "reflexes": 20,
     "diving": 20,
     "jumping": 80,
-    "rarity": "Standard",
+    "rarity": "Epic",
     "stats": {
       "pace": 77,
       "shooting": 81,
@@ -7443,7 +7443,7 @@ export const PLAYERS = [
     "reflexes": 20,
     "diving": 20,
     "jumping": 74,
-    "rarity": "Standard",
+    "rarity": "Epic",
     "stats": {
       "pace": 77,
       "shooting": 74,
@@ -8851,7 +8851,7 @@ export const PLAYERS = [
     "reflexes": 20,
     "diving": 20,
     "jumping": 80,
-    "rarity": "Standard",
+    "rarity": "Epic",
     "stats": {
       "pace": 74,
       "shooting": 75,
@@ -9107,7 +9107,7 @@ export const PLAYERS = [
     "reflexes": 20,
     "diving": 20,
     "jumping": 76,
-    "rarity": "Standard",
+    "rarity": "Epic",
     "stats": {
       "pace": 77,
       "shooting": 77,
@@ -9555,7 +9555,7 @@ export const PLAYERS = [
     "reflexes": 20,
     "diving": 20,
     "jumping": 78,
-    "rarity": "Standard",
+    "rarity": "Epic",
     "stats": {
       "pace": 70,
       "shooting": 70,
@@ -10131,7 +10131,7 @@ export const PLAYERS = [
     "reflexes": 20,
     "diving": 20,
     "jumping": 84,
-    "rarity": "Rare",
+    "rarity": "Epic",
     "stats": {
       "pace": 87,
       "shooting": 89,
@@ -10195,7 +10195,7 @@ export const PLAYERS = [
     "reflexes": 20,
     "diving": 20,
     "jumping": 86,
-    "rarity": "Standard",
+    "rarity": "Epic",
     "stats": {
       "pace": 70,
       "shooting": 86,
@@ -10259,7 +10259,7 @@ export const PLAYERS = [
     "reflexes": 20,
     "diving": 20,
     "jumping": 84,
-    "rarity": "Rare",
+    "rarity": "Epic",
     "stats": {
       "pace": 88,
       "shooting": 95,
@@ -10291,7 +10291,7 @@ export const PLAYERS = [
     "reflexes": 20,
     "diving": 20,
     "jumping": 85,
-    "rarity": "Rare",
+    "rarity": "Epic",
     "stats": {
       "pace": 84,
       "shooting": 88,
@@ -10323,7 +10323,7 @@ export const PLAYERS = [
     "reflexes": 20,
     "diving": 20,
     "jumping": 77,
-    "rarity": "Standard",
+    "rarity": "Epic",
     "stats": {
       "pace": 74,
       "shooting": 78,
@@ -10387,7 +10387,7 @@ export const PLAYERS = [
     "reflexes": 20,
     "diving": 20,
     "jumping": 90,
-    "rarity": "Rare",
+    "rarity": "Epic",
     "stats": {
       "pace": 90,
       "shooting": 94,
@@ -10419,7 +10419,7 @@ export const PLAYERS = [
     "reflexes": 20,
     "diving": 20,
     "jumping": 80,
-    "rarity": "Rare",
+    "rarity": "Epic",
     "stats": {
       "pace": 78,
       "shooting": 91,
@@ -10451,7 +10451,7 @@ export const PLAYERS = [
     "reflexes": 20,
     "diving": 20,
     "jumping": 82,
-    "rarity": "Standard",
+    "rarity": "Epic",
     "stats": {
       "pace": 73,
       "shooting": 90,
@@ -10483,7 +10483,7 @@ export const PLAYERS = [
     "reflexes": 20,
     "diving": 20,
     "jumping": 81,
-    "rarity": "Standard",
+    "rarity": "Epic",
     "stats": {
       "pace": 74,
       "shooting": 78,
@@ -10835,7 +10835,7 @@ export const PLAYERS = [
     "reflexes": 20,
     "diving": 20,
     "jumping": 86,
-    "rarity": "Rare",
+    "rarity": "Epic",
     "stats": {
       "pace": 84,
       "shooting": 90,
@@ -10963,7 +10963,7 @@ export const PLAYERS = [
     "reflexes": 20,
     "diving": 20,
     "jumping": 86,
-    "rarity": "Rare",
+    "rarity": "Epic",
     "stats": {
       "pace": 82,
       "shooting": 92,
@@ -11763,7 +11763,7 @@ export const PLAYERS = [
     "reflexes": 20,
     "diving": 20,
     "jumping": 89,
-    "rarity": "Rare",
+    "rarity": "Epic",
     "stats": {
       "pace": 88,
       "shooting": 90,
@@ -11795,7 +11795,7 @@ export const PLAYERS = [
     "reflexes": 20,
     "diving": 20,
     "jumping": 87,
-    "rarity": "Rare",
+    "rarity": "Epic",
     "stats": {
       "pace": 80,
       "shooting": 88,
@@ -12467,7 +12467,7 @@ export const PLAYERS = [
     "reflexes": 20,
     "diving": 20,
     "jumping": 85,
-    "rarity": "Rare",
+    "rarity": "Epic",
     "stats": {
       "pace": 92,
       "shooting": 96,
@@ -13939,7 +13939,7 @@ export const PLAYERS = [
     "reflexes": 20,
     "diving": 20,
     "jumping": 84,
-    "rarity": "Epic",
+    "rarity": "Legendary",
     "stats": {
       "pace": 94,
       "shooting": 85,
@@ -20211,7 +20211,7 @@ export const PLAYERS = [
     "reflexes": 20,
     "diving": 20,
     "jumping": 74,
-    "rarity": "Rare",
+    "rarity": "Epic",
     "stats": {
       "pace": 66,
       "shooting": 53,
@@ -23315,7 +23315,7 @@ export const PLAYERS = [
     "reflexes": 20,
     "diving": 20,
     "jumping": 74,
-    "rarity": "Standard",
+    "rarity": "Epic",
     "stats": {
       "pace": 76,
       "shooting": 60,
@@ -24307,7 +24307,7 @@ export const PLAYERS = [
     "reflexes": 20,
     "diving": 20,
     "jumping": 82,
-    "rarity": "Rare",
+    "rarity": "Epic",
     "stats": {
       "pace": 82,
       "shooting": 62,
@@ -26067,7 +26067,7 @@ export const PLAYERS = [
     "reflexes": 20,
     "diving": 20,
     "jumping": 83,
-    "rarity": "Rare",
+    "rarity": "Epic",
     "stats": {
       "pace": 84,
       "shooting": 85,
@@ -26963,7 +26963,7 @@ export const PLAYERS = [
     "reflexes": 20,
     "diving": 20,
     "jumping": 82,
-    "rarity": "Epic",
+    "rarity": "Rare",
     "stats": {
       "pace": 87,
       "shooting": 89,
@@ -27699,7 +27699,7 @@ export const PLAYERS = [
     "reflexes": 20,
     "diving": 20,
     "jumping": 84,
-    "rarity": "Rare",
+    "rarity": "Epic",
     "stats": {
       "pace": 82,
       "shooting": 78,
@@ -32979,7 +32979,7 @@ export const PLAYERS = [
     "reflexes": 20,
     "diving": 20,
     "jumping": 86,
-    "rarity": "Rare",
+    "rarity": "Epic",
     "stats": {
       "pace": 86,
       "shooting": 88,
@@ -35731,7 +35731,7 @@ export const PLAYERS = [
     "passing": 79,
     "dribbling": 86,
     "defending": 66,
-    "rarity": "Standard",
+    "rarity": "Rare",
     "stats": {
       "pace": 86,
       "shooting": 81,
@@ -36920,7 +36920,7 @@ export const PLAYERS = [
     "reflexes": 20,
     "diving": 20,
     "jumping": 80,
-    "rarity": "Rare",
+    "rarity": "Epic",
     "stats": {
       "pace": 92,
       "shooting": 79,
@@ -37350,7 +37350,7 @@ export const PLAYERS = [
     "nationality": "Spain",
     "position": "CB",
     "era": "Legendary",
-    "rarity": "Legendary",
+    "rarity": "Epic",
     "overall": 93,
     "pace": 84,
     "shooting": 45,

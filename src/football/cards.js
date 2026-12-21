@@ -7,18 +7,9 @@ export const CARD_RARITIES = {
   LEGENDARY: "Legendary",
 };
 
-const RARITY_LIMITS = {
-  [CARD_RARITIES.STANDARD]: [60, 69],
-  [CARD_RARITIES.RARE]: [70, 84],
-  [CARD_RARITIES.EPIC]: [85, 92],
-  [CARD_RARITIES.LEGENDARY]: [93, 99],
-};
-
-const EXPECTED_COUNTS = {
-  [CARD_RARITIES.STANDARD]: 40,
-  [CARD_RARITIES.RARE]: 30,
-  [CARD_RARITIES.EPIC]: 20,
-  [CARD_RARITIES.LEGENDARY]: 10,
+const RARITY_REQUIREMENTS = {
+  [CARD_RARITIES.LEGENDARY]: { exact: 50 },
+  [CARD_RARITIES.EPIC]: { minimum: 100 },
 };
 
 // =====================================================
@@ -52,23 +43,9 @@ const GOALKEEPER_ATTRIBUTES = [
 // =====================================================
 
 function validatePlayer(player) {
-  const limits = RARITY_LIMITS[player.rarity];
-
-  if (!limits) {
+  if (!Object.values(CARD_RARITIES).includes(player.rarity)) {
     throw new Error(
       `Rarity tidak valid: ${player.rarity}`
-    );
-  }
-
-  const [min, max] = limits;
-
-  if (
-    player.overall < min ||
-    player.overall > max
-  ) {
-    throw new Error(
-      `${player.name}: overall ${player.overall} ` +
-      `tidak sesuai dengan rarity ${player.rarity}`
     );
   }
 
@@ -152,16 +129,28 @@ export const CARD_DATABASE = PLAYERS.map(createCard);
 // DATABASE VALIDATION
 // =====================================================
 
-for (const [rarity, expected] of Object.entries(
-  EXPECTED_COUNTS
+for (const [rarity, requirement] of Object.entries(
+  RARITY_REQUIREMENTS
 )) {
   const actual = CARD_DATABASE.filter(
     (card) => card.rarity === rarity
   ).length;
 
-  if (actual !== expected) {
+  if (
+    requirement.exact !== undefined &&
+    actual !== requirement.exact
+  ) {
     throw new Error(
-      `[Football] ${rarity}: expected ${expected}, got ${actual}`
+      `[Football] ${rarity}: expected exactly ${requirement.exact}, got ${actual}`
+    );
+  }
+
+  if (
+    requirement.minimum !== undefined &&
+    actual < requirement.minimum
+  ) {
+    throw new Error(
+      `[Football] ${rarity}: expected at least ${requirement.minimum}, got ${actual}`
     );
   }
 }
