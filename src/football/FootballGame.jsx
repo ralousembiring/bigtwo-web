@@ -37,7 +37,7 @@ const FORMATIONS = {
     { id: "CM2", label: "CM", x: 70, y: 52 },
     { id: "CDM", label: "CDM", x: 50, y: 62 },
     { id: "LW", label: "LW", x: 20, y: 28 },
-    { id: "ST", label: "ST", x: 50, y: 20 },
+    { id: "ST", label: "CF", x: 50, y: 20 },
     { id: "RW", label: "RW", x: 80, y: 28 },
   ],
   "4-4-2": [
@@ -50,8 +50,8 @@ const FORMATIONS = {
     { id: "CM1", label: "CM", x: 38, y: 53 },
     { id: "CM2", label: "CM", x: 62, y: 53 },
     { id: "RM", label: "RM", x: 85, y: 48 },
-    { id: "ST1", label: "ST", x: 40, y: 22 },
-    { id: "ST2", label: "ST", x: 60, y: 22 },
+    { id: "ST1", label: "CF", x: 40, y: 22 },
+    { id: "ST2", label: "CF", x: 60, y: 22 },
   ],
   "4-2-3-1": [
     { id: "GK", label: "GK", x: 50, y: 88 },
@@ -64,7 +64,7 @@ const FORMATIONS = {
     { id: "LW", label: "LW", x: 20, y: 37 },
     { id: "CAM", label: "CAM", x: 50, y: 35 },
     { id: "RW", label: "RW", x: 80, y: 37 },
-    { id: "ST", label: "ST", x: 50, y: 19 },
+    { id: "ST", label: "CF", x: 50, y: 19 },
   ],
   "4-3-1-2": [
     { id: "GK", label: "GK", x: 50, y: 88 },
@@ -76,8 +76,8 @@ const FORMATIONS = {
     { id: "CDM", label: "CDM", x: 50, y: 59 },
     { id: "CM2", label: "CM", x: 72, y: 53 },
     { id: "CAM", label: "CAM", x: 50, y: 36 },
-    { id: "ST1", label: "ST", x: 40, y: 19 },
-    { id: "ST2", label: "ST", x: 60, y: 19 },
+    { id: "ST1", label: "CF", x: 40, y: 19 },
+    { id: "ST2", label: "CF", x: 60, y: 19 },
   ],
   "4-1-4-1": [
     { id: "GK", label: "GK", x: 50, y: 88 },
@@ -90,7 +90,7 @@ const FORMATIONS = {
     { id: "CM1", label: "CM", x: 38, y: 46 },
     { id: "CM2", label: "CM", x: 62, y: 46 },
     { id: "RM", label: "RM", x: 85, y: 43 },
-    { id: "ST", label: "ST", x: 50, y: 20 },
+    { id: "ST", label: "CF", x: 50, y: 20 },
   ],
   "3-5-2": [
     { id: "GK", label: "GK", x: 50, y: 88 },
@@ -102,8 +102,8 @@ const FORMATIONS = {
     { id: "CDM", label: "CDM", x: 50, y: 58 },
     { id: "CM2", label: "CM", x: 70, y: 53 },
     { id: "RM", label: "RM", x: 90, y: 50 },
-    { id: "ST1", label: "ST", x: 40, y: 22 },
-    { id: "ST2", label: "ST", x: 60, y: 22 },
+    { id: "ST1", label: "CF", x: 40, y: 22 },
+    { id: "ST2", label: "CF", x: 60, y: 22 },
   ],
   "3-4-3": [
     { id: "GK", label: "GK", x: 50, y: 88 },
@@ -115,7 +115,7 @@ const FORMATIONS = {
     { id: "CM2", label: "CM", x: 62, y: 53 },
     { id: "RM", label: "RM", x: 85, y: 50 },
     { id: "LW", label: "LW", x: 20, y: 25 },
-    { id: "ST", label: "ST", x: 50, y: 19 },
+    { id: "ST", label: "CF", x: 50, y: 19 },
     { id: "RW", label: "RW", x: 80, y: 25 },
   ],
   "5-3-2": [
@@ -128,8 +128,8 @@ const FORMATIONS = {
     { id: "CM1", label: "CM", x: 30, y: 50 },
     { id: "CDM", label: "CDM", x: 50, y: 56 },
     { id: "CM2", label: "CM", x: 70, y: 50 },
-    { id: "ST1", label: "ST", x: 40, y: 21 },
-    { id: "ST2", label: "ST", x: 60, y: 21 },
+    { id: "ST1", label: "CF", x: 40, y: 21 },
+    { id: "ST2", label: "CF", x: 60, y: 21 },
   ],
   "5-2-3": [
     { id: "GK", label: "GK", x: 50, y: 88 },
@@ -141,7 +141,7 @@ const FORMATIONS = {
     { id: "CM1", label: "CM", x: 38, y: 53 },
     { id: "CM2", label: "CM", x: 62, y: 53 },
     { id: "LW", label: "LW", x: 20, y: 25 },
-    { id: "ST", label: "ST", x: 50, y: 19 },
+    { id: "ST", label: "CF", x: 50, y: 19 },
     { id: "RW", label: "RW", x: 80, y: 25 },
   ],
   "4-2-2-2": [
@@ -154,8 +154,8 @@ const FORMATIONS = {
     { id: "CDM2", label: "CDM", x: 62, y: 56 },
     { id: "CAM1", label: "CAM", x: 30, y: 36 },
     { id: "CAM2", label: "CAM", x: 70, y: 36 },
-    { id: "ST1", label: "ST", x: 40, y: 19 },
-    { id: "ST2", label: "ST", x: 60, y: 19 },
+    { id: "ST1", label: "CF", x: 40, y: 19 },
+    { id: "ST2", label: "CF", x: 60, y: 19 },
   ],
   "4-3-2-1": [
     { id: "GK", label: "GK", x: 50, y: 88 },
@@ -166,9 +166,9 @@ const FORMATIONS = {
     { id: "CM1", label: "CM", x: 28, y: 53 },
     { id: "CDM", label: "CDM", x: 50, y: 59 },
     { id: "CM2", label: "CM", x: 72, y: 53 },
-    { id: "CAM1", label: "CAM", x: 37, y: 33 },
-    { id: "CAM2", label: "CAM", x: 63, y: 33 },
-    { id: "ST", label: "ST", x: 50, y: 19 },
+    { id: "SS1", label: "SS", x: 37, y: 33 },
+    { id: "SS2", label: "SS", x: 63, y: 33 },
+    { id: "ST", label: "CF", x: 50, y: 19 },
   ],
 };
 
@@ -246,8 +246,6 @@ function getTodayKey() {
 function getPositionGroup(position) {
   const groups = {
     GK: ["GK"],
-    // Lini belakang sengaja dibuat fleksibel: CB bisa bergeser ke LB/RB,
-    // fullback bisa masuk CB/LWB/RWB, tetapi GK tetap eksklusif.
     LB: ["LB", "LWB", "CB"],
     LWB: ["LB", "LWB", "LM", "CB"],
     RB: ["RB", "RWB", "CB"],
@@ -255,15 +253,16 @@ function getPositionGroup(position) {
     CB: ["CB", "LB", "RB", "LWB", "RWB"],
     CDM: ["CDM", "CM", "CAM"],
     CM: ["CM", "CDM", "CAM", "LM", "RM"],
-    CAM: ["CAM", "CM", "CDM", "CF", "ST"],
+    CAM: ["CAM", "CM", "CDM", "CF", "SS"],
     LM: ["LM", "LWB", "CM", "LW"],
     RM: ["RM", "RWB", "CM", "RW"],
-    LW: ["LW", "LM", "RW", "CAM", "CF", "ST"],
-    RW: ["RW", "RM", "LW", "CAM", "CF", "ST"],
-    CF: ["CF", "CAM", "ST", "LW", "RW"],
-    ST: ["ST", "CF", "CAM", "LW", "RW"],
+    LW: ["LW", "LWF", "LM", "RW", "CAM", "CF", "SS"],
+    LWF: ["LWF", "LW", "SS"],
+    RW: ["RW", "RWF", "RM", "LW", "CAM", "CF", "SS"],
+    RWF: ["RWF", "RW", "SS"],
+    CF: ["CF", "SS", "CAM", "LW", "RW"],
+    SS: ["SS", "CF", "LWF", "RWF", "LW", "RW", "CAM"],
   };
-
   return groups[position] || [position];
 }
 
@@ -287,17 +286,24 @@ function isCompatiblePosition(card, slotPosition) {
 
 // OVR di Collection adalah OVR asli kartu. Saat pemain dipasang di posisi lain,
 // My Squad memakai OVR posisi (effective OVR), jadi pemain tidak lagi dianggap
-// sama kuatnya di semua posisi. Contoh: Messi 99 ST -> 89 saat dimainkan CF.
+// sama kuatnya di semua posisi. Posisi alternatif SS untuk CF/LW/RW tidak terkena penalti.
 const POSITION_LINE = {
   GK: "gk",
   LB: "def", LWB: "def", CB: "def", RB: "def", RWB: "def",
   CDM: "mid", CM: "mid", CAM: "mid", LM: "mid", RM: "mid",
-  LW: "att", RW: "att", CF: "att", ST: "att",
+  LW: "att", LWF: "att", RW: "att", RWF: "att", CF: "att", SS: "att",
 };
 
 function getPositionOverall(card, slotPosition) {
   if (!card || !Number.isFinite(Number(card.overall))) return 0;
   if (!slotPosition || card.position === slotPosition) return Math.round(card.overall);
+
+  const secondaryPositions = Array.isArray(card.secondaryPositions)
+    ? card.secondaryPositions
+    : [];
+  const naturalSSPair = slotPosition === "SS" && ["CF", "LW", "LWF", "RW", "RWF"].includes(card.position);
+  const listedSecondary = secondaryPositions.includes(slotPosition);
+  if (naturalSSPair || listedSecondary) return Math.round(card.overall);
 
   // GK hanya boleh di GK. Posisi lain tetap bisa dipasang jika kompatibel.
   if (card.position === "GK" || slotPosition === "GK") {
@@ -784,6 +790,38 @@ export default function FootballGame({ backToGameHub }) {
     }
   }
 
+  function movePlayerBetweenSlots(fromSlotId, toSlotId) {
+    if (!fromSlotId || !toSlotId || fromSlotId === toSlotId) return;
+    const slots = FORMATIONS[formation] || [];
+    const fromSlot = slots.find((slot) => slot.id === fromSlotId);
+    const toSlot = slots.find((slot) => slot.id === toSlotId);
+    const fromId = squad[fromSlotId];
+    const toId = squad[toSlotId];
+    const fromCard = getFootballCardById(fromId);
+    const toCard = getFootballCardById(toId);
+    if (!fromSlot || !toSlot || !fromCard) return;
+
+    if (!isCompatiblePosition(fromCard, toSlot.label)) {
+      setMessage(`${fromCard.name} tidak bisa dimainkan di posisi ${toSlot.label}.`);
+      return;
+    }
+    if (toCard && !isCompatiblePosition(toCard, fromSlot.label)) {
+      setMessage(`${toCard.name} tidak bisa ditukar ke posisi ${fromSlot.label}.`);
+      return;
+    }
+
+    const nextSquad = { ...squad };
+    if (toId) nextSquad[fromSlotId] = toId;
+    else delete nextSquad[fromSlotId];
+    nextSquad[toSlotId] = fromId;
+    setSquad(nextSquad);
+    saveData(coins, collection, nextSquad);
+    setSelectedSlot(null);
+    setMessage(toCard
+      ? `${fromCard.name} dan ${toCard.name} berhasil bertukar posisi.`
+      : `${fromCard.name} dipindahkan ke posisi ${toSlot.label}.`);
+  }
+
   function removeFromSlot(slotId) {
     if (!slotId || !squad[slotId]) return;
 
@@ -1232,6 +1270,7 @@ export default function FootballGame({ backToGameHub }) {
             clearSquad={clearSquad}
             selectableCards={selectableCards}
             putPlayerIntoSlot={putPlayerIntoSlot}
+            movePlayerBetweenSlots={movePlayerBetweenSlots}
             slotNumbers={slotNumberMap}
             onChangeNumber={changeJerseyNumber}
             teamOverall={teamOverall}
@@ -1592,6 +1631,7 @@ function SquadBuilder({
   clearSquad,
   selectableCards,
   putPlayerIntoSlot,
+  movePlayerBetweenSlots,
   slotNumbers = {},
   onChangeNumber,
   teamOverall,
@@ -1802,12 +1842,26 @@ function SquadBuilder({
             return (
               <div
                 key={slot.id}
+                draggable={!!card}
+                onDragStart={(event) => {
+                  if (!card) return;
+                  event.dataTransfer.effectAllowed = "move";
+                  event.dataTransfer.setData("text/plain", slot.id);
+                }}
+                onDragOver={(event) => event.preventDefault()}
+                onDrop={(event) => {
+                  event.preventDefault();
+                  const fromSlotId = event.dataTransfer.getData("text/plain");
+                  if (fromSlotId) movePlayerBetweenSlots?.(fromSlotId, slot.id);
+                }}
                 style={{
                   position: "absolute",
                   left: `${slot.x}%`,
                   top: `${slot.y}%`,
                   transform: "translate(-50%, -50%)",
                   zIndex: active ? 10 : 5,
+                  cursor: card ? "grab" : "pointer",
+                  touchAction: "none",
                 }}
               >
                 <PitchPlayer
