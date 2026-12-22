@@ -1634,6 +1634,8 @@ function SquadBuilder({
   playMatch,
 }) {
   const slots = FORMATIONS[formation] || FORMATIONS["4-3-3"];
+  const dragSourceRef = React.useRef(null);
+  const movedByPointerRef = React.useRef(false);
 
   return (
     <div>
@@ -1839,15 +1841,50 @@ function SquadBuilder({
                 key={slot.id}
                 draggable={!!card}
                 onDragStart={(event) => {
-                  if (!card) return;
+                  if (!card) {
+                    event.preventDefault();
+                    return;
+                  }
                   event.dataTransfer.effectAllowed = "move";
                   event.dataTransfer.setData("text/plain", slot.id);
                 }}
-                onDragOver={(event) => event.preventDefault()}
+                onDragOver={(event) => {
+                  event.preventDefault();
+                  if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
+                }}
                 onDrop={(event) => {
                   event.preventDefault();
                   const fromSlotId = event.dataTransfer.getData("text/plain");
                   if (fromSlotId) movePlayerBetweenSlots?.(fromSlotId, slot.id);
+                  dragSourceRef.current = null;
+                }}
+                onPointerDown={() => {
+                  if (card) {
+                    dragSourceRef.current = slot.id;
+                    movedByPointerRef.current = false;
+                  }
+                }}
+                onPointerUp={() => {
+                  const fromSlotId = dragSourceRef.current;
+                  if (fromSlotId && fromSlotId !== slot.id) {
+                    movedByPointerRef.current = true;
+                    movePlayerBetweenSlots?.(fromSlotId, slot.id);
+                  }
+                  dragSourceRef.current = null;
+                }}
+                onPointerCancel={() => {
+                  dragSourceRef.current = null;
+                }}
+                onClick={() => {
+                  if (movedByPointerRef.current) {
+                    movedByPointerRef.current = false;
+                    return;
+                  }
+                  if (selectedSlot && selectedSlot !== slot.id && squad[selectedSlot]) {
+                    movePlayerBetweenSlots?.(selectedSlot, slot.id);
+                  } else {
+                    setSelectedSlot(slot.id);
+                  }
                 }}
                 style={{
                   position: "absolute",
@@ -1865,7 +1902,6 @@ function SquadBuilder({
                   number={slotNumbers[slot.id]}
                   overall={getPositionOverall(card, slot.label)}
                   active={active}
-                  onClick={() => setSelectedSlot(slot.id)}
                 />
               </div>
             );
