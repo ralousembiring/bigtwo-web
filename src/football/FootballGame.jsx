@@ -802,14 +802,8 @@ export default function FootballGame({ backToGameHub }) {
     const toCard = getFootballCardById(toId);
     if (!fromSlot || !toSlot || !fromCard) return;
 
-    if (!isCompatiblePosition(fromCard, toSlot.label)) {
-      setMessage(`${fromCard.name} tidak bisa dimainkan di posisi ${toSlot.label}.`);
-      return;
-    }
-    if (toCard && !isCompatiblePosition(toCard, fromSlot.label)) {
-      setMessage(`${toCard.name} tidak bisa ditukar ke posisi ${fromSlot.label}.`);
-      return;
-    }
+    // Drag-and-drop antar-slot dibuat bebas agar pemain bisa dipindahkan
+    // ke posisi mana pun. Penilaian OVR posisi tetap dihitung terpisah.
 
     const nextSquad = { ...squad };
     if (toId) nextSquad[fromSlotId] = toId;
