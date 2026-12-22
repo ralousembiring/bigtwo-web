@@ -134,8 +134,7 @@ export function PlayerCard({ card, revealed = true }) {
               height: 175,
               marginTop: 12,
               borderRadius: 16,
-              background:
-                "linear-gradient(180deg, #403823, #211d16)",
+              background: "transparent",
               border:
                 "1px solid rgba(245,239,224,0.15)",
               display: "flex",

@@ -451,6 +451,9 @@ export default function FootballGame({ backToGameHub }) {
       : "4-3-3"
   );
   const [selectedSlot, setSelectedSlot] = useState(null);
+  const pitchRef = useRef(null);
+  const pitchDragRef = useRef(null);
+  const suppressSlotClickRef = useRef(false);
   const [dailyClaimDate, setDailyClaimDate] = useState(
     localInitial?.dailyClaimDate || null
   );
@@ -1728,6 +1731,7 @@ function SquadBuilder({
 
       <div style={{ display: "flex", justifyContent: "center" }}>
         <div
+          ref={pitchRef}
           style={{
             position: "relative",
             width: "min(900px, 100%)",
@@ -1839,49 +1843,56 @@ function SquadBuilder({
             return (
               <div
                 key={slot.id}
-                draggable={!!card}
-                onDragStart={(event) => {
-                  if (!card) {
-                    event.preventDefault();
-                    return;
+                draggable={false}
+                onPointerDown={(event) => {
+                  if (!card) return;
+                  event.stopPropagation();
+                  pitchDragRef.current = {
+                    slotId: slot.id,
+                    pointerId: event.pointerId,
+                    startX: event.clientX,
+                    startY: event.clientY,
+                  };
+                  suppressSlotClickRef.current = false;
+                  try { event.currentTarget.setPointerCapture(event.pointerId); } catch {}
+                }}
+                onPointerUp={(event) => {
+                  const drag = pitchDragRef.current;
+                  if (!drag || drag.pointerId !== event.pointerId) return;
+                  pitchDragRef.current = null;
+                  const distance = Math.hypot(
+                    event.clientX - drag.startX,
+                    event.clientY - drag.startY
+                  );
+                  if (distance < 8) return;
+
+                  suppressSlotClickRef.current = true;
+                  const rect = pitchRef.current?.getBoundingClientRect();
+                  if (!rect) return;
+                  const x = ((event.clientX - rect.left) / rect.width) * 100;
+                  const y = ((event.clientY - rect.top) / rect.height) * 100;
+                  const currentSlots = FORMATIONS[formation] || [];
+                  let nearestSlot = null;
+                  let nearestDistance = Infinity;
+                  for (const candidate of currentSlots) {
+                    const d = Math.hypot(candidate.x - x, candidate.y - y);
+                    if (d < nearestDistance) {
+                      nearestDistance = d;
+                      nearestSlot = candidate;
+                    }
                   }
-                  event.dataTransfer.effectAllowed = "move";
-                  event.dataTransfer.setData("text/plain", slot.id);
-                }}
-                onDragOver={(event) => {
-                  event.preventDefault();
-                  if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
-                }}
-                onDrop={(event) => {
-                  event.preventDefault();
-                  const fromSlotId = event.dataTransfer.getData("text/plain");
-                  if (fromSlotId) movePlayerBetweenSlots?.(fromSlotId, slot.id);
-                  dragSourceRef.current = null;
-                }}
-                onPointerDown={() => {
-                  if (card) {
-                    dragSourceRef.current = slot.id;
-                    movedByPointerRef.current = false;
+                  if (nearestSlot && nearestSlot.id !== drag.slotId) {
+                    movePlayerBetweenSlots(drag.slotId, nearestSlot.id);
                   }
                 }}
-                onPointerUp={() => {
-                  const fromSlotId = dragSourceRef.current;
-                  if (fromSlotId && fromSlotId !== slot.id) {
-                    movedByPointerRef.current = true;
-                    movePlayerBetweenSlots?.(fromSlotId, slot.id);
-                  }
-                  dragSourceRef.current = null;
-                }}
-                onPointerCancel={() => {
-                  dragSourceRef.current = null;
-                }}
+                onPointerCancel={() => { pitchDragRef.current = null; }}
                 onClick={() => {
-                  if (movedByPointerRef.current) {
-                    movedByPointerRef.current = false;
+                  if (suppressSlotClickRef.current) {
+                    suppressSlotClickRef.current = false;
                     return;
                   }
                   if (selectedSlot && selectedSlot !== slot.id && squad[selectedSlot]) {
-                    movePlayerBetweenSlots?.(selectedSlot, slot.id);
+                    movePlayerBetweenSlots(selectedSlot, slot.id);
                   } else {
                     setSelectedSlot(slot.id);
                   }
