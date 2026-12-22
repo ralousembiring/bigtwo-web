@@ -8096,7 +8096,7 @@ export const PLAYERS = [
       "diving": 20,
       "jumping": 87
     },
-    "photo": "/players/clarence_seedorf.png"
+    "photo": "/players/seedorf.png"
   },
   {
     "id": "real_254",
@@ -8512,7 +8512,7 @@ export const PLAYERS = [
       "diving": 20,
       "jumping": 84
     },
-    "photo": "/players/paul_scholes.png"
+    "photo": "/players/scholes.png"
   },
   {
     "id": "real_267",
@@ -10080,7 +10080,7 @@ export const PLAYERS = [
       "diving": 20,
       "jumping": 91
     },
-    "photo": "/players/kylian_mbappe.png"
+    "photo": "/players/mbappe.png"
   },
   {
     "id": "real_316",
@@ -12224,7 +12224,7 @@ export const PLAYERS = [
       "diving": 20,
       "jumping": 83
     },
-    "photo": "/players/ronaldo_luis_nazario.png"
+    "photo": "/players/nazario.png"
   },
   {
     "id": "real_383",
@@ -33538,7 +33538,7 @@ export const PLAYERS = [
       "diving": 20,
       "jumping": 82
     },
-    "photo": "/players/andres_iniesta.png"
+    "photo": "/players/iniesta.png"
   },
   {
     "id": "real_1103",
@@ -33605,7 +33605,7 @@ export const PLAYERS = [
       "diving": 20,
       "jumping": 94
     },
-    "photo": "/players/ronaldo_nazario.png"
+    "photo": "/players/nazario.png"
   },
   {
     "id": "real_1105",
@@ -37281,7 +37281,7 @@ export const PLAYERS = [
       "diving": 20,
       "jumping": 90
     },
-    "photo": "/players/carles_puyol.png"
+    "photo": "/players/puyol.png"
   },
   {
     "id": "legendary_15",

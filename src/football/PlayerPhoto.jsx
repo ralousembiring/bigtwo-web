@@ -52,9 +52,22 @@ export default function PlayerPhoto({
           }}
         />
       ) : (
-        <span aria-label="Foto pemain belum tersedia" style={{ opacity: 0.55 }}>
-          {fallback}
-        </span>
+        fallback === "⚽" ? (
+          // Siluet transparan: tidak ada latar, konsisten dengan foto cutout.
+          <svg
+            viewBox="0 0 100 100"
+            role="img"
+            aria-label="Foto pemain belum tersedia"
+            style={{ width: "62%", height: "62%", color: "rgba(245,239,224,0.28)" }}
+          >
+            <circle cx="50" cy="32" r="17" fill="currentColor" />
+            <path d="M12 94c0-23 17-36 38-36s38 13 38 36z" fill="currentColor" />
+          </svg>
+        ) : (
+          <span aria-label="Foto pemain belum tersedia" style={{ opacity: 0.55 }}>
+            {fallback}
+          </span>
+        )
       )}
     </div>
   );

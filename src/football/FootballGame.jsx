@@ -173,6 +173,47 @@ const FORMATIONS = {
   ],
 };
 
+// ===== Posisi & layout slot yang bisa diubah user =====
+const ALL_POSITIONS = ["LB", "LWB", "CB", "RB", "RWB", "CDM", "CM", "CAM", "LM", "RM", "LW", "LWF", "RW", "RWF", "SS", "CF"];
+const clampPct = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+// slotCustom = { [formasi]: { [slotId]: { label?, x?, y? } } }
+function normalizeSlotCustom(raw) {
+  const out = {};
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
+  for (const [name, base] of Object.entries(FORMATIONS)) {
+    const f = raw[name];
+    if (!f || typeof f !== "object") continue;
+    for (const slot of base) {
+      const c = f[slot.id];
+      if (!c || typeof c !== "object") continue;
+      const entry = {};
+      if (slot.label !== "GK" && ALL_POSITIONS.includes(c.label) && c.label !== slot.label) entry.label = c.label;
+      if (Number.isFinite(Number(c.x))) entry.x = clampPct(Number(c.x), 4, 96);
+      if (Number.isFinite(Number(c.y))) entry.y = clampPct(Number(c.y), 6, 94);
+      if (Object.keys(entry).length) {
+        out[name] = out[name] || {};
+        out[name][slot.id] = entry;
+      }
+    }
+  }
+  return out;
+}
+
+function applySlotCustom(baseSlots, custom) {
+  if (!custom) return baseSlots;
+  return baseSlots.map((slot) => {
+    const c = custom[slot.id];
+    if (!c) return slot;
+    return {
+      ...slot,
+      ...(c.label && slot.label !== "GK" ? { label: c.label } : {}),
+      ...(Number.isFinite(c.x) ? { x: c.x } : {}),
+      ...(Number.isFinite(c.y) ? { y: c.y } : {}),
+    };
+  });
+}
+
 function getPlayerKey() {
   const saved = localStorage.getItem("ralouFootballPlayerId");
   if (saved) return saved;
@@ -398,11 +439,11 @@ function getSquadPlayers(squad) {
     .filter(Boolean);
 }
 
-function getTeamOverall(squad, formation = "4-3-3") {
+function getTeamOverall(squad, formation = "4-3-3", custom = null) {
   const players = getSquadPlayers(squad);
   if (players.length === 0) return 0;
 
-  const slots = FORMATIONS[formation] || [];
+  const slots = applySlotCustom(FORMATIONS[formation] || [], custom?.[formation]);
   const total = players.reduce((sum, item) => {
     const slot = slots.find((s) => s.id === item.slotId);
     return sum + getPositionOverall(item.card, slot?.label || item.card.position);
@@ -451,9 +492,12 @@ export default function FootballGame({ backToGameHub }) {
       : "4-3-3"
   );
   const [selectedSlot, setSelectedSlot] = useState(null);
-  const pitchRef = useRef(null);
-  const pitchDragRef = useRef(null);
-  const suppressSlotClickRef = useRef(false);
+  // layout kustom per formasi: posisi (label) dan koordinat slot yang diubah user
+  const [slotCustom, setSlotCustom] = useState(() => normalizeSlotCustom(localInitial?.slotCustom));
+  const activeSlots = useMemo(
+    () => applySlotCustom(FORMATIONS[formation] || [], slotCustom?.[formation]),
+    [formation, slotCustom]
+  );
   const [dailyClaimDate, setDailyClaimDate] = useState(
     localInitial?.dailyClaimDate || null
   );
@@ -506,13 +550,13 @@ export default function FootballGame({ backToGameHub }) {
     [formation, activeSquad, jerseyNumbers]
   );
 
-  const teamOverall = useMemo(() => getTeamOverall(activeSquad, formation), [activeSquad, formation]);
+  const teamOverall = useMemo(() => getTeamOverall(activeSquad, formation, slotCustom), [activeSquad, formation, slotCustom]);
   const teamStrength = useMemo(() => getSquadStrength(activeSquad), [activeSquad]);
 
   const selectedSlotData = useMemo(() => {
     if (!selectedSlot) return null;
-    return FORMATIONS[formation]?.find((slot) => slot.id === selectedSlot) || null;
-  }, [selectedSlot, formation]);
+    return activeSlots.find((slot) => slot.id === selectedSlot) || null;
+  }, [selectedSlot, activeSlots]);
 
   const selectableCards = useMemo(() => {
     if (!selectedSlotData) return [];
@@ -556,6 +600,7 @@ export default function FootballGame({ backToGameHub }) {
       setDailyClaimDate(local.dailyClaimDate || null);
       setHistory(normalizeHistory(local.history));
       setJerseyNumbers(normalizeJersey(local.jerseyNumbers));
+      setSlotCustom(normalizeSlotCustom(local.slotCustom));
       setTeamName(local.teamName || "RGame FC");
     }
 
@@ -578,6 +623,7 @@ export default function FootballGame({ backToGameHub }) {
           setDailyClaimDate(data.dailyClaimDate || null);
           setHistory(normalizeHistory(data.history));
           setJerseyNumbers(normalizeJersey(data.jerseyNumbers));
+          setSlotCustom(normalizeSlotCustom(data.slotCustom));
           setTeamName(data.teamName || "RGame FC");
         }
 
@@ -626,7 +672,8 @@ export default function FootballGame({ backToGameHub }) {
     nextDailyClaimDate = dailyClaimDate,
     nextHistory = history,
     nextTeamName = teamName,
-    nextJersey = jerseyNumbers
+    nextJersey = jerseyNumbers,
+    nextSlotCustom = slotCustom
   ) {
     const payload = {
       coins: nextCoins,
@@ -636,6 +683,7 @@ export default function FootballGame({ backToGameHub }) {
       dailyClaimDate: nextDailyClaimDate,
       history: nextHistory.slice(0, 20),
       jerseyNumbers: nextJersey,
+      slotCustom: nextSlotCustom,
       teamName: String(nextTeamName || "RGame FC").trim().slice(0, 24) || "RGame FC",
       updatedAt: Date.now(),
     };
@@ -739,7 +787,7 @@ export default function FootballGame({ backToGameHub }) {
     const card = getFootballCardById(cardId);
     if (!card) return;
 
-    const slot = FORMATIONS[formation]?.find((item) => item.id === selectedSlot);
+    const slot = activeSlots.find((item) => item.id === selectedSlot);
     if (!slot) return;
 
     if (!isCompatiblePosition(card, slot.label)) {
@@ -796,7 +844,7 @@ export default function FootballGame({ backToGameHub }) {
 
   function movePlayerBetweenSlots(fromSlotId, toSlotId) {
     if (!fromSlotId || !toSlotId || fromSlotId === toSlotId) return;
-    const slots = FORMATIONS[formation] || [];
+    const slots = activeSlots;
     const fromSlot = slots.find((slot) => slot.id === fromSlotId);
     const toSlot = slots.find((slot) => slot.id === toSlotId);
     const fromId = squad[fromSlotId];
@@ -820,6 +868,61 @@ export default function FootballGame({ backToGameHub }) {
       : `${fromCard.name} dipindahkan ke posisi ${toSlot.label}.`);
   }
 
+  function updateSlotCustom(nextForFormation, msg) {
+    const next = { ...slotCustom };
+    if (Object.keys(nextForFormation).length) next[formation] = nextForFormation;
+    else delete next[formation];
+    setSlotCustom(next);
+    saveData(coins, collection, squad, formation, dailyClaimDate, history, teamName, jerseyNumbers, next);
+    if (msg) setMessage(msg);
+  }
+
+  // Ganti posisi (label) sebuah slot, mis. RW -> SS. OVR efektif pemain ikut menyesuaikan.
+  function setSlotLabel(slotId, label) {
+    const base = (FORMATIONS[formation] || []).find((s) => s.id === slotId);
+    if (!base || base.label === "GK" || !ALL_POSITIONS.includes(label)) return;
+    const cur = { ...(slotCustom[formation] || {}) };
+    const entry = { ...(cur[slotId] || {}) };
+    if (label === base.label) delete entry.label;
+    else entry.label = label;
+    if (Object.keys(entry).length) cur[slotId] = entry;
+    else delete cur[slotId];
+    const card = squad[slotId] ? getFootballCardById(squad[slotId]) : null;
+    updateSlotCustom(
+      cur,
+      card
+        ? `${card.name} sekarang bermain sebagai ${label} (OVR posisi ${getPositionOverall(card, label)}).`
+        : `Posisi slot diganti menjadi ${label}.`
+    );
+  }
+
+  // Geser slot ke koordinat bebas di lapangan (hasil drag).
+  function moveSlotTo(slotId, x, y) {
+    const base = (FORMATIONS[formation] || []).find((s) => s.id === slotId);
+    if (!base) return;
+    const nx = Math.round(clampPct(x, 4, 96) * 10) / 10;
+    const ny = Math.round(clampPct(y, 6, 94) * 10) / 10;
+    const cur = { ...(slotCustom[formation] || {}) };
+    const entry = { ...(cur[slotId] || {}) };
+    if (Math.abs(nx - base.x) < 0.3 && Math.abs(ny - base.y) < 0.3) { delete entry.x; delete entry.y; }
+    else { entry.x = nx; entry.y = ny; }
+    if (Object.keys(entry).length) cur[slotId] = entry;
+    else delete cur[slotId];
+    updateSlotCustom(cur);
+  }
+
+  function resetSlot(slotId) {
+    const cur = { ...(slotCustom[formation] || {}) };
+    if (!cur[slotId]) return;
+    delete cur[slotId];
+    updateSlotCustom(cur, "Posisi dan letak slot dikembalikan ke default.");
+  }
+
+  function resetLayout() {
+    if (!slotCustom[formation]) return;
+    updateSlotCustom({}, `Layout formasi ${formation} dikembalikan ke default.`);
+  }
+
   function removeFromSlot(slotId) {
     if (!slotId || !squad[slotId]) return;
 
@@ -839,7 +942,7 @@ export default function FootballGame({ backToGameHub }) {
   function changeFormation(nextFormation) {
     if (!FORMATIONS[nextFormation]) return;
 
-    const nextSlots = FORMATIONS[nextFormation];
+    const nextSlots = applySlotCustom(FORMATIONS[nextFormation], slotCustom?.[nextFormation]);
     const currentPlayers = Object.values(squad)
       .map((cardId) => getFootballCardById(cardId))
       .filter(Boolean);
@@ -964,7 +1067,7 @@ export default function FootballGame({ backToGameHub }) {
       return;
     }
 
-    const availableSlot = FORMATIONS[formation].find(
+    const availableSlot = activeSlots.find(
       (slot) =>
         !squad[slot.id] &&
         isCompatiblePosition(card, slot.label)
@@ -1017,7 +1120,7 @@ export default function FootballGame({ backToGameHub }) {
   }
 
   function substituteSlot(slotId, cardId) {
-    const slot = FORMATIONS[formation]?.find((i) => i.id === slotId);
+    const slot = activeSlots.find((i) => i.id === slotId);
     const card = getFootballCardById(cardId);
     if (!slot || !card) return false;
     if (!isCompatiblePosition(card, slot.label)) {
@@ -1055,7 +1158,7 @@ export default function FootballGame({ backToGameHub }) {
   }
 
     const matchPlayerNames = useMemo(() => {
-    return (FORMATIONS[formation] || []).map((slot) => {
+    return activeSlots.map((slot) => {
       const cardId = activeSquad[slot.id];
       const card = cardId ? getFootballCardById(cardId) : null;
 
@@ -1066,7 +1169,7 @@ export default function FootballGame({ backToGameHub }) {
         overall: card?.overall || "-",
       };
     });
-  }, [activeSquad, formation]);
+  }, [activeSquad, activeSlots]);
 
   if (loading) {
     return (
@@ -1269,6 +1372,12 @@ export default function FootballGame({ backToGameHub }) {
             selectableCards={selectableCards}
             putPlayerIntoSlot={putPlayerIntoSlot}
             movePlayerBetweenSlots={movePlayerBetweenSlots}
+            slots={activeSlots}
+            onMoveSlot={moveSlotTo}
+            onSetSlotLabel={setSlotLabel}
+            onResetSlot={resetSlot}
+            onResetLayout={resetLayout}
+            hasCustomLayout={!!slotCustom[formation]}
             slotNumbers={slotNumberMap}
             onChangeNumber={changeJerseyNumber}
             teamOverall={teamOverall}
@@ -1281,7 +1390,7 @@ export default function FootballGame({ backToGameHub }) {
         {selectedTab === "match" && (
           <QuickMatchPanel
             teamOverall={teamOverall}
-            slots={FORMATIONS[formation]}
+            slots={activeSlots}
             ready={activeSquadCardIds.length === 11 && !!activeSquad.GK}
             onRecord={recordMatch}
             formations={Object.keys(FORMATIONS)}
@@ -1302,7 +1411,7 @@ export default function FootballGame({ backToGameHub }) {
         {selectedTab === "league" && (
           <LeaguePanel
             teamOverall={teamOverall}
-            slots={FORMATIONS[formation]}
+            slots={activeSlots}
             ready={activeSquadCardIds.length === 11 && !!activeSquad.GK}
             onReward={addCoins}
             teamName={teamName}
@@ -1321,7 +1430,7 @@ export default function FootballGame({ backToGameHub }) {
         )}
 
         {selectedTab === "pvp" && (
-          <PvPPanel myOvr={teamOverall} slots={FORMATIONS[formation]} teamName={teamName} />
+          <PvPPanel myOvr={teamOverall} slots={activeSlots} teamName={teamName} />
         )}
 
         {selectedTab === "history" && (
@@ -1630,15 +1739,25 @@ function SquadBuilder({
   selectableCards,
   putPlayerIntoSlot,
   movePlayerBetweenSlots,
+  slots: slotsProp,
+  onMoveSlot,
+  onSetSlotLabel,
+  onResetSlot,
+  onResetLayout,
+  hasCustomLayout = false,
   slotNumbers = {},
   onChangeNumber,
   teamOverall,
   teamStrength,
   playMatch,
 }) {
-  const slots = FORMATIONS[formation] || FORMATIONS["4-3-3"];
-  const dragSourceRef = React.useRef(null);
-  const movedByPointerRef = React.useRef(false);
+  const slots = slotsProp || FORMATIONS[formation] || FORMATIONS["4-3-3"];
+  const pitchRef = React.useRef(null);
+  const pitchDragRef = React.useRef(null);
+  const suppressSlotClickRef = React.useRef(false);
+  const [dragPos, setDragPos] = React.useState(null);
+  const selSlot = slots.find((s) => s.id === selectedSlot) || null;
+  const selCard = selSlot && squad[selSlot.id] ? getFootballCardById(squad[selSlot.id]) : null;
 
   return (
     <div>
@@ -1726,6 +1845,12 @@ function SquadBuilder({
           >
             Clear Squad
           </button>
+
+          {hasCustomLayout && onResetLayout && (
+            <button onClick={onResetLayout} style={buttonStyle()}>
+              ↺ Reset Layout
+            </button>
+          )}
         </div>
       </div>
 
@@ -1839,6 +1964,19 @@ function SquadBuilder({
             const cardId = squad[slot.id];
             const card = cardId ? getFootballCardById(cardId) : null;
             const active = selectedSlot === slot.id;
+            const isDragging = !!dragPos && dragPos.slotId === slot.id;
+            const px = isDragging ? dragPos.x : slot.x;
+            const py = isDragging ? dragPos.y : slot.y;
+
+            const pointToPercent = (event) => {
+              const rect = pitchRef.current?.getBoundingClientRect();
+              if (!rect || !rect.width || !rect.height) return null;
+              return {
+                rect,
+                x: clampPct(((event.clientX - rect.left) / rect.width) * 100, 4, 96),
+                y: clampPct(((event.clientY - rect.top) / rect.height) * 100, 6, 94),
+              };
+            };
 
             return (
               <div
@@ -1852,40 +1990,52 @@ function SquadBuilder({
                     pointerId: event.pointerId,
                     startX: event.clientX,
                     startY: event.clientY,
+                    moved: false,
                   };
                   suppressSlotClickRef.current = false;
                   try { event.currentTarget.setPointerCapture(event.pointerId); } catch {}
+                }}
+                onPointerMove={(event) => {
+                  const drag = pitchDragRef.current;
+                  if (!drag || drag.pointerId !== event.pointerId) return;
+                  if (!drag.moved && Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < 6) return;
+                  const pt = pointToPercent(event);
+                  if (!pt) return;
+                  drag.moved = true;
+                  setDragPos({ slotId: drag.slotId, x: pt.x, y: pt.y });
                 }}
                 onPointerUp={(event) => {
                   const drag = pitchDragRef.current;
                   if (!drag || drag.pointerId !== event.pointerId) return;
                   pitchDragRef.current = null;
-                  const distance = Math.hypot(
-                    event.clientX - drag.startX,
-                    event.clientY - drag.startY
-                  );
-                  if (distance < 8) return;
+                  try { event.currentTarget.releasePointerCapture(event.pointerId); } catch {}
+                  setDragPos(null);
+                  if (!drag.moved) return;
 
                   suppressSlotClickRef.current = true;
-                  const rect = pitchRef.current?.getBoundingClientRect();
-                  if (!rect) return;
-                  const x = ((event.clientX - rect.left) / rect.width) * 100;
-                  const y = ((event.clientY - rect.top) / rect.height) * 100;
-                  const currentSlots = FORMATIONS[formation] || [];
-                  let nearestSlot = null;
-                  let nearestDistance = Infinity;
-                  for (const candidate of currentSlots) {
-                    const d = Math.hypot(candidate.x - x, candidate.y - y);
-                    if (d < nearestDistance) {
-                      nearestDistance = d;
-                      nearestSlot = candidate;
-                    }
+                  const pt = pointToPercent(event);
+                  if (!pt) return;
+
+                  // Dilepas tepat di atas pemain/slot lain -> tukar pemain.
+                  let target = null;
+                  let best = Infinity;
+                  for (const other of slots) {
+                    if (other.id === drag.slotId) continue;
+                    const d = Math.hypot(
+                      ((other.x - pt.x) / 100) * pt.rect.width,
+                      ((other.y - pt.y) / 100) * pt.rect.height
+                    );
+                    if (d < best) { best = d; target = other; }
                   }
-                  if (nearestSlot && nearestSlot.id !== drag.slotId) {
-                    movePlayerBetweenSlots(drag.slotId, nearestSlot.id);
+                  if (target && best < 58) {
+                    movePlayerBetweenSlots(drag.slotId, target.id);
+                    return;
                   }
+
+                  // Selain itu: letakkan bebas di titik mana pun di lapangan.
+                  if (onMoveSlot) onMoveSlot(drag.slotId, pt.x, pt.y);
                 }}
-                onPointerCancel={() => { pitchDragRef.current = null; }}
+                onPointerCancel={() => { pitchDragRef.current = null; setDragPos(null); }}
                 onClick={() => {
                   if (suppressSlotClickRef.current) {
                     suppressSlotClickRef.current = false;
@@ -1899,12 +2049,15 @@ function SquadBuilder({
                 }}
                 style={{
                   position: "absolute",
-                  left: `${slot.x}%`,
-                  top: `${slot.y}%`,
+                  left: `${px}%`,
+                  top: `${py}%`,
                   transform: "translate(-50%, -50%)",
-                  zIndex: active ? 10 : 5,
-                  cursor: card ? "grab" : "pointer",
+                  zIndex: isDragging ? 30 : active ? 10 : 5,
+                  cursor: card ? (isDragging ? "grabbing" : "grab") : "pointer",
                   touchAction: "none",
+                  userSelect: "none",
+                  transition: isDragging ? "none" : "left 0.18s ease, top 0.18s ease",
+                  filter: isDragging ? "drop-shadow(0 10px 18px rgba(0,0,0,0.55))" : "none",
                 }}
               >
                 <PitchPlayer
@@ -1960,9 +2113,7 @@ function SquadBuilder({
                 }}
               >
                 Posisi:{" "}
-                {FORMATIONS[formation]?.find(
-                  (slot) => slot.id === selectedSlot
-                )?.label || selectedSlot}
+                {selSlot?.label || selectedSlot}
               </div>
             </div>
 
@@ -1973,6 +2124,55 @@ function SquadBuilder({
               Tutup
             </button>
           </div>
+
+          {selSlot && selSlot.label !== "GK" && onSetSlotLabel && (
+            <div
+              style={{
+                marginBottom: 16,
+                padding: 14,
+                borderRadius: 12,
+                background: PANEL_SOFT,
+                border: "1px solid rgba(201,162,39,0.25)",
+              }}
+            >
+              <div style={{ fontSize: 12, fontWeight: 900, color: GOLD, letterSpacing: 1.5, marginBottom: 8 }}>
+                UBAH POSISI SLOT
+              </div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                {ALL_POSITIONS.map((pos) => {
+                  const on = selSlot.label === pos;
+                  return (
+                    <button
+                      key={pos}
+                      onClick={() => onSetSlotLabel(selSlot.id, pos)}
+                      style={{
+                        padding: "7px 12px",
+                        borderRadius: 9,
+                        border: on ? `2px solid ${GOLD}` : "1px solid rgba(245,239,224,0.3)",
+                        background: on ? "rgba(201,162,39,0.28)" : "rgba(255,255,255,0.05)",
+                        color: CREAM,
+                        fontWeight: 900,
+                        cursor: "pointer",
+                      }}
+                    >
+                      {pos}
+                    </button>
+                  );
+                })}
+              </div>
+              <div style={{ marginTop: 8, fontSize: 12, opacity: 0.7, lineHeight: 1.5 }}>
+                {selCard
+                  ? `${selCard.name}: posisi asli ${selCard.position}, OVR di ${selSlot.label} = ${getPositionOverall(selCard, selSlot.label)}. `
+                  : ""}
+                Mengubah posisi di luar posisi asli bisa menurunkan OVR efektif pemain.
+              </div>
+              <div style={{ marginTop: 8, display: "flex", gap: 8, flexWrap: "wrap" }}>
+                <button onClick={() => onResetSlot && onResetSlot(selSlot.id)} style={buttonStyle()}>
+                  ↺ Reset slot ini
+                </button>
+              </div>
+            </div>
+          )}
 
           {squad[selectedSlot] && onChangeNumber && (
             <JerseyEditor
@@ -2048,9 +2248,7 @@ function SquadBuilder({
                     }}
                   >
                     Pasang di{" "}
-                    {FORMATIONS[formation]?.find(
-                      (slot) => slot.id === selectedSlot
-                    )?.label || selectedSlot}
+                    {selSlot?.label || selectedSlot}
                   </button>
                 </div>
               ))}
