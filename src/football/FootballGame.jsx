@@ -214,6 +214,26 @@ function applySlotCustom(baseSlots, custom) {
   });
 }
 
+// Tebak posisi dari letak di lapangan (x: kiri->kanan, y: atas = gawang lawan).
+// Dipakai saat pemain di-drag: letakkan di sisi kanan bawah -> RM, di tengah depan -> CF, dst.
+function autoLabelFromPoint(x, y) {
+  const left = x < 25;
+  const right = x > 75;
+  if (left || right) {
+    const side = left ? "L" : "R";
+    if (y < 38) return `${side}W`;
+    if (y < 58) return `${side}M`;
+    if (y < 68) return (left ? x < 14 : x > 86) ? `${side}WB` : `${side}B`;
+    return `${side}B`;
+  }
+  if (y >= 66) return "CB";
+  if (y >= 54) return "CDM";
+  if (y >= 42) return "CM";
+  if (y >= 34.5) return "CAM";
+  if (y >= 24) return "SS";
+  return "CF";
+}
+
 function getPlayerKey() {
   const saved = localStorage.getItem("ralouFootballPlayerId");
   if (saved) return saved;
@@ -853,6 +873,12 @@ export default function FootballGame({ backToGameHub }) {
     const toCard = getFootballCardById(toId);
     if (!fromSlot || !toSlot || !fromCard) return;
 
+    // Slot GK hanya boleh diisi kiper.
+    if ((toSlot.label === "GK" && fromCard.position !== "GK") || (fromSlot.label === "GK" && toCard && toCard.position !== "GK")) {
+      setMessage("Slot GK hanya bisa diisi kiper.");
+      return;
+    }
+
     // Drag-and-drop antar-slot dibuat bebas agar pemain bisa dipindahkan
     // ke posisi mana pun. Penilaian OVR posisi tetap dihitung terpisah.
 
@@ -897,7 +923,7 @@ export default function FootballGame({ backToGameHub }) {
   }
 
   // Geser slot ke koordinat bebas di lapangan (hasil drag).
-  function moveSlotTo(slotId, x, y) {
+  function moveSlotTo(slotId, x, y, autoLabel = null) {
     const base = (FORMATIONS[formation] || []).find((s) => s.id === slotId);
     if (!base) return;
     const nx = Math.round(clampPct(x, 4, 96) * 10) / 10;
@@ -906,9 +932,16 @@ export default function FootballGame({ backToGameHub }) {
     const entry = { ...(cur[slotId] || {}) };
     if (Math.abs(nx - base.x) < 0.3 && Math.abs(ny - base.y) < 0.3) { delete entry.x; delete entry.y; }
     else { entry.x = nx; entry.y = ny; }
+    let moveMsg = null;
+    if (autoLabel && base.label !== "GK" && ALL_POSITIONS.includes(autoLabel)) {
+      if (autoLabel === base.label) delete entry.label;
+      else entry.label = autoLabel;
+      const card = squad[slotId] ? getFootballCardById(squad[slotId]) : null;
+      if (card) moveMsg = `${card.name} dipindah ke ${autoLabel} (OVR posisi ${getPositionOverall(card, autoLabel)}).`;
+    }
     if (Object.keys(entry).length) cur[slotId] = entry;
     else delete cur[slotId];
-    updateSlotCustom(cur);
+    updateSlotCustom(cur, moveMsg);
   }
 
   function resetSlot(slotId) {
@@ -1756,6 +1789,15 @@ function SquadBuilder({
   const pitchDragRef = React.useRef(null);
   const suppressSlotClickRef = React.useRef(false);
   const [dragPos, setDragPos] = React.useState(null);
+  const [posMenu, setPosMenu] = React.useState(null);
+  const [autoPos, setAutoPos] = React.useState(() => {
+    try { return localStorage.getItem("ralouFootballAutoPos") !== "0"; } catch { return true; }
+  });
+  const toggleAutoPos = () => {
+    const next = !autoPos;
+    setAutoPos(next);
+    try { localStorage.setItem("ralouFootballAutoPos", next ? "1" : "0"); } catch {}
+  };
   const selSlot = slots.find((s) => s.id === selectedSlot) || null;
   const selCard = selSlot && squad[selSlot.id] ? getFootballCardById(squad[selSlot.id]) : null;
 
@@ -1844,6 +1886,18 @@ function SquadBuilder({
             }}
           >
             Clear Squad
+          </button>
+
+          <button
+            onClick={toggleAutoPos}
+            title="Kalau aktif, posisi pemain otomatis berubah sesuai tempat kamu melepas drag"
+            style={{
+              ...buttonStyle(),
+              background: autoPos ? "rgba(90,200,120,0.18)" : "transparent",
+              borderColor: autoPos ? "rgba(90,200,120,0.55)" : undefined,
+            }}
+          >
+            🎯 Auto-posisi: {autoPos ? "ON" : "OFF"}
           </button>
 
           {hasCustomLayout && onResetLayout && (
@@ -1967,6 +2021,9 @@ function SquadBuilder({
             const isDragging = !!dragPos && dragPos.slotId === slot.id;
             const px = isDragging ? dragPos.x : slot.x;
             const py = isDragging ? dragPos.y : slot.y;
+            // saat di-drag, posisi baru langsung terlihat (pratinjau)
+            const shownLabel =
+              isDragging && autoPos && slot.label !== "GK" ? autoLabelFromPoint(dragPos.x, dragPos.y) : slot.label;
 
             const pointToPercent = (event) => {
               const rect = pitchRef.current?.getBoundingClientRect();
@@ -2033,7 +2090,7 @@ function SquadBuilder({
                   }
 
                   // Selain itu: letakkan bebas di titik mana pun di lapangan.
-                  if (onMoveSlot) onMoveSlot(drag.slotId, pt.x, pt.y);
+                  if (onMoveSlot) onMoveSlot(drag.slotId, pt.x, pt.y, autoPos ? autoLabelFromPoint(pt.x, pt.y) : null);
                 }}
                 onPointerCancel={() => { pitchDragRef.current = null; setDragPos(null); }}
                 onClick={() => {
@@ -2062,16 +2119,116 @@ function SquadBuilder({
               >
                 <PitchPlayer
                   card={card}
-                  label={slot.label}
+                  label={shownLabel}
                   number={slotNumbers[slot.id]}
-                  overall={getPositionOverall(card, slot.label)}
+                  overall={getPositionOverall(card, shownLabel)}
                   active={active}
+                  previewing={isDragging && shownLabel !== slot.label}
+                  onLabelClick={
+                    card && slot.label !== "GK" && onSetSlotLabel
+                      ? (event) => {
+                          const r = event.currentTarget.getBoundingClientRect();
+                          const w = 270;
+                          const left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left));
+                          const below = r.bottom + 6;
+                          const top = below + 310 > window.innerHeight ? Math.max(8, r.top - 316) : below;
+                          setSelectedSlot(slot.id);
+                          setPosMenu({ slotId: slot.id, left, top });
+                        }
+                      : undefined
+                  }
                 />
               </div>
             );
           })}
         </div>
       </div>
+
+      {posMenu && (() => {
+        const mSlot = slots.find((s) => s.id === posMenu.slotId);
+        const mCard = mSlot && squad[mSlot.id] ? getFootballCardById(squad[mSlot.id]) : null;
+        if (!mSlot || !mCard || mSlot.label === "GK") return null;
+        const groups = [
+          ["Bek", ["LB", "LWB", "CB", "RB", "RWB"]],
+          ["Gelandang", ["CDM", "CM", "CAM", "LM", "RM"]],
+          ["Penyerang", ["LW", "LWF", "RW", "RWF", "SS", "CF"]],
+        ];
+        const suggested = autoLabelFromPoint(mSlot.x, mSlot.y);
+        return (
+          <>
+            <div onClick={() => setPosMenu(null)} style={{ position: "fixed", inset: 0, zIndex: 99, background: "rgba(0,0,0,0.35)" }} />
+            <div
+              style={{
+                position: "fixed",
+                left: posMenu.left,
+                top: posMenu.top,
+                width: 270,
+                zIndex: 100,
+                background: PANEL,
+                border: `1px solid ${GOLD}`,
+                borderRadius: 14,
+                padding: 12,
+                boxShadow: "0 18px 50px rgba(0,0,0,0.6)",
+                color: CREAM,
+              }}
+            >
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                <div style={{ fontWeight: 900, fontSize: 13 }}>
+                  {mCard.name}
+                  <div style={{ fontSize: 10, opacity: 0.65, fontWeight: 700 }}>
+                    Posisi asli {mCard.position} • sekarang {mSlot.label}
+                  </div>
+                </div>
+                <button onClick={() => setPosMenu(null)} style={{ ...buttonStyle(), padding: "4px 9px" }}>✕</button>
+              </div>
+              {groups.map(([title, list]) => (
+                <div key={title} style={{ marginTop: 9 }}>
+                  <div style={{ fontSize: 10, fontWeight: 900, color: GOLD, letterSpacing: 1, marginBottom: 4 }}>{title.toUpperCase()}</div>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
+                    {list.map((pos) => {
+                      const on = mSlot.label === pos;
+                      return (
+                        <button
+                          key={pos}
+                          onClick={() => { onSetSlotLabel(mSlot.id, pos); setPosMenu(null); }}
+                          style={{
+                            padding: "5px 8px",
+                            borderRadius: 8,
+                            border: on ? `2px solid ${GOLD}` : "1px solid rgba(245,239,224,0.3)",
+                            background: on ? "rgba(201,162,39,0.3)" : "rgba(255,255,255,0.05)",
+                            color: CREAM,
+                            fontWeight: 900,
+                            fontSize: 12,
+                            cursor: "pointer",
+                            lineHeight: 1.15,
+                          }}
+                        >
+                          {pos}
+                          <div style={{ fontSize: 9, opacity: 0.7, fontWeight: 700 }}>OVR {getPositionOverall(mCard, pos)}</div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+              <div style={{ display: "flex", gap: 6, marginTop: 10, flexWrap: "wrap" }}>
+                <button
+                  onClick={() => { onSetSlotLabel(mSlot.id, suggested); setPosMenu(null); }}
+                  style={{ ...buttonStyle(), padding: "6px 10px", fontSize: 12 }}
+                >
+                  🎯 Sesuai letak ({suggested})
+                </button>
+                <button
+                  onClick={() => { onResetSlot && onResetSlot(mSlot.id); setPosMenu(null); }}
+                  style={{ ...buttonStyle(), padding: "6px 10px", fontSize: 12 }}
+                >
+                  ↺ Default
+                </button>
+              </div>
+            </div>
+          </>
+        );
+      })()}
 
       {selectedSlot && (
         <div
@@ -2356,7 +2513,7 @@ function StatBox({ label, value }) {
   );
 }
 
-function PitchPlayer({ card, label, number, active, onClick, overall }) {
+function PitchPlayer({ card, label, number, active, onClick, overall, onLabelClick, previewing = false }) {
   if (!card) {
     return (
       <button
@@ -2415,7 +2572,28 @@ function PitchPlayer({ card, label, number, active, onClick, overall }) {
           color: GOLD,
         }}
       >
-        <span>{label}</span>
+        {onLabelClick ? (
+          <span
+            role="button"
+            title="Ubah posisi pemain"
+            onPointerDown={(event) => event.stopPropagation()}
+            onClick={(event) => {
+              event.stopPropagation();
+              onLabelClick(event);
+            }}
+            style={{
+              background: previewing ? "rgba(90,200,120,0.35)" : "rgba(201,162,39,0.22)",
+              border: "1px solid rgba(201,162,39,0.55)",
+              borderRadius: 6,
+              padding: "1px 5px",
+              cursor: "pointer",
+            }}
+          >
+            {label} ▾
+          </span>
+        ) : (
+          <span>{label}</span>
+        )}
         <span>{overall ?? card.overall}</span>
       </div>
 
